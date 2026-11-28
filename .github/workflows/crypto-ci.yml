@@ -1,15 +1,18 @@
 name: crypto-checks
 on:
   pull_request:
-    paths: ['scripts/crypto/**', 'scripts/crypto-live/**', 'tools/crypto*.test.js', 'deploy/crypto/**', 'docs/crypto.*', '.github/workflows/crypto*.yml']
+    paths: ['scripts/crypto/**', 'scripts/crypto-live/**', 'tools/crypto*.test.js', 'deploy/crypto/**', 'docs/crypto.*', '*.cmd', '.github/workflows/crypto*.yml']
   push:
     branches: [main]
-    paths: ['scripts/crypto/**', 'scripts/crypto-live/**', 'tools/crypto*.test.js', 'deploy/crypto/**', 'docs/crypto.*', '.github/workflows/crypto*.yml']
+    paths: ['scripts/crypto/**', 'scripts/crypto-live/**', 'tools/crypto*.test.js', 'deploy/crypto/**', 'docs/crypto.*', '*.cmd', '.github/workflows/crypto*.yml']
 permissions:
   contents: read
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
@@ -20,9 +23,11 @@ jobs:
             scripts/crypto-freshness.js
             tools
             docs/crypto.js
+            /*.cmd
           sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: node --test tools/crypto*.test.js
+        shell: bash
       - run: node --check docs/crypto.js

@@ -253,5 +253,7 @@
     } catch (e) {set('notice', 'Could not export the paper ledger: ' + e.message);}
     finally {b.disabled = false;}
   });
-  load(); setInterval(load, 60000); setInterval(tick, 1000);
+  const refreshSetting = Number(document.querySelector('meta[name="crypto-refresh-ms"]')?.content);
+  const refreshMs = Number.isFinite(refreshSetting) && refreshSetting >= 5000 && refreshSetting <= 60000 ? refreshSetting : 60000;
+  load(); setInterval(load, refreshMs); setInterval(tick, 1000);
 })();

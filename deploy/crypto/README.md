@@ -1,5 +1,9 @@
 # Crypto research worker and $50 execution foundation
 
+For the free Windows laptop test, use [the Windows guide](../../README-WINDOWS.md)
+and the root start/stop/dashboard shortcuts. That launcher uses a separate local
+paper account and does not replace or publish the GitHub collector's state.
+
 The code lives in `dawienhold/hightemp`. Public GitHub Pages serves research
 results. A continuously running private process will eventually execute trades.
 This version **cannot submit real orders**: the network adapter rejects order

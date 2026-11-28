@@ -7,6 +7,12 @@ Dashboard: **https://dawienhold.github.io/hightemp/**
 
 ## Crypto Lab · BTC and ETH paper research
 
+**Windows laptop:** [Download the small paper-test ZIP](https://dawienhold.github.io/hightemp/downloads/crypto-windows-paper.zip)
+and follow [the Windows setup guide](README-WINDOWS.md). Extract it, install
+Node.js LTS once, then double-click `Start Crypto Paper.cmd`. It opens a local
+dashboard and a Command Prompt log. Local records are separate from the online
+test, persist in Local AppData, and require no API keys. Live orders stay disabled.
+
 **https://dawienhold.github.io/hightemp/crypto.html** adds a separate BTC research
 desk to the shared navigation. Four streams cover **BTC 5m, BTC 15m, ETH 5m,
 and ETH 15m**, with separate model fits, price archives and performance counts.

@@ -52,8 +52,10 @@ function openJournal(directory) {
     const draft = structuredClone(records); apply(draft, event);
     const log = fs.openSync(file, 'a', 0o600);
     try {fs.writeSync(log, JSON.stringify({...event, sequence: sequence + 1}) + '\n'); fs.fsyncSync(log);} finally {fs.closeSync(log);}
-    const directoryFd = fs.openSync(directory, 'r');
-    try {fs.fsyncSync(directoryFd);} finally {fs.closeSync(directoryFd);}
+    if (process.platform !== 'win32') {
+      const directoryFd = fs.openSync(directory, 'r');
+      try {fs.fsyncSync(directoryFd);} finally {fs.closeSync(directoryFd);}
+    }
     records = draft; sequence++;
   }
   return {get records() {return structuredClone(records);},
