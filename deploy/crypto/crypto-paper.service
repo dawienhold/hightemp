@@ -1,0 +1,24 @@
+[Unit]
+Description=Polymarket US crypto paper research worker
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=crypto-paper
+WorkingDirectory=/opt/hightemp
+Environment=NODE_ENV=production
+Environment=CRYPTO_DATA_ROOT=/var/lib/crypto-paper
+ExecStart=/usr/bin/node /opt/hightemp/scripts/crypto/runner.js
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=90
+StateDirectory=crypto-paper
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

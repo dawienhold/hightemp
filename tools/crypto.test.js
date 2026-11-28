@@ -155,6 +155,25 @@ test('collector preserves later-book fills, idempotency, price archives and offi
   assert.ok(log[2].events.some(e => e.kind === 'OFFICIAL_SETTLEMENT'));
   assert.ok(!fs.existsSync(path.join(root, 'docs/data/crypto/.collector.lock')));
 });
+test('later entry valuation refreshes the reference index and rejects a vanished edge', async t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'crypto-reference-move-')); t.after(() => fs.rmSync(root, {recursive: true, force: true}));
+  let now = at, moved = false; const raw = rawMarket();
+  const read = async (route, query) => {
+    now += 10; let data;
+    if (route === '/v1/search') data = {events: [{markets: [raw]}]};
+    else if (route === '/v1/asset-prices/history') {
+      data = history(query.bucket, now);
+      if (moved && query.bucket === 'ASSET_PRICE_BUCKET_1S') for (const c of data.series[0].candles) c.close = '59000';
+    } else if (route.endsWith('/book')) data = {marketData: {marketSlug: raw.slug, state: 'MARKET_STATE_OPEN', transactTime: C.iso(now),
+      bids: [{px: {value: .19, currency: 'USD'}, qty: '100'}], offers: [{px: {value: .2, currency: 'USD'}, qty: '100'}]}};
+    else {const e = new Error('Not listed'); e.status = 404; throw e;}
+    return {data, receivedAt: C.iso(now), url: 'https://gateway.polymarket.us' + route};
+  };
+  const s = await collect(root, {...cfg, assets: ['btc']}, {read, clock: () => now, pause: async ms => {now += ms; moved = true;}});
+  assert.equal(s.stats.openTrades, 0);
+  assert.ok(s.markets[0].valuation.pUp > .2); assert.ok(s.markets[0].executionCheck.valuation.pUp < .01);
+  assert.ok(s.experiments.variants.every(v => v.openTrades === 0));
+});
 test('malformed persisted state is not reset and the collector releases its lock', async t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'crypto-bad-state-')); t.after(() => fs.rmSync(root, {recursive: true, force: true}));
   const out = path.join(root, 'docs/data/crypto'); fs.mkdirSync(out, {recursive: true}); fs.writeFileSync(path.join(out, 'state.json'), '{');

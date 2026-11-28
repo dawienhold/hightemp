@@ -11,13 +11,14 @@ Dashboard: **https://dawienhold.github.io/hightemp/**
 desk to the shared navigation. Four streams cover **BTC 5m, BTC 15m, ETH 5m,
 and ETH 15m**, with separate model fits, price archives and performance counts.
 It uses public **Polymarket US** market discovery, typed contract terms, full order
-books, market-specific fee coefficients, and reference-price history. Bitcoin uses
+books, an explicit API fee policy, and reference-price history. Bitcoin uses
 **BRTI**; Ethereum uses **ETHUSD_RTI**. No API key, wallet or exchange account is accessed.
 The collector only permits GET requests to explicitly listed research endpoints;
 there is no live-order implementation or browser-side secret entry.
 
-The independent `crypto-research` workflow collects every five minutes, offset
-about a minute into each window. GitHub may delay or skip starts. Collection gaps,
+The independent `crypto-research` workflow is requested every five minutes, offset
+about a minute into each window, and samples every 20 seconds for three minutes
+once a runner starts. GitHub may delay or skip starts. Collection gaps,
 source times, receipt times, quotes, and unavailable inputs are recorded. This is
 a scheduled research collector, not a continuous trading service. It does not
 alter weather forecasting, weather data collection, or existing trading research.
@@ -43,7 +44,7 @@ fee coefficient, and at least **2 cents estimated net edge per contract**. The
 paper research threshold was lowered from 5 cents in v0.3 to collect more entries.
 Quote requests use unique timestamped URLs to avoid cached public quote responses;
 the 15-second source freshness gate is still enforced. A second
-book is fetched after at least 2.5 seconds before a fill can be simulated. The
+book and newly refreshed reference index are fetched after at least 2.5 seconds before a fill can be simulated. The
 simulation uses available depth, a maximum of 10 contracts, fees rounded upward
 to cents, and a 1-cent adverse-price reserve per contract. One entry per market
 is permitted, with a $30 aggregate open-cost cap in a $1,000 simulated account.
@@ -92,12 +93,29 @@ bounds. Open trades are excluded from realized win rates and returns; returns
 use total realized P&L divided by total settled entry cost. These are descriptive
 summaries of actual paper entries, not counterfactual threshold backtests.
 
+### Prospective comparisons and execution foundation in v0.4
+
+Nine separate paper accounts now compare HAR, EWMA and the 60-minute baseline
+at 2-, 5- and 8-cent entry thresholds. They start from new observations; the
+existing ledger and its recorded results remain intact. New API-fee entries
+record gross costs, projected rebates and a conservative 0.11-coefficient stress
+scenario without rebates. Rebates never count toward entry eligibility or cash.
+
+`npm run crypto:worker` supports continuous operation on an external host with
+persistent storage. Deployment templates and a preview-only $50 execution
+foundation are in [deploy/crypto/README.md](deploy/crypto/README.md). Pilot caps
+are $1 per trade, $3 total outstanding exposure and a $5 daily loss budget.
+Order submission is disabled and unimplemented. A private host, authenticated
+account reconciliation and execution integration remain before live activation.
+`npm run crypto:preflight` reports the remaining requirements offline.
+
 | Crypto file | Contents |
 |---|---|
 | `docs/data/crypto/latest.json` | Per-asset models, prices and charts; four-stream quotes, ledger and scorecards |
 | `docs/data/crypto/status.json` | Health, last successful collection, errors |
 | `docs/data/crypto/state.json` | Forecasts awaiting official outcomes and the complete paper state |
 | `docs/data/crypto/ledger.json` | Complete simulated-trade ledger for CSV export |
+| `docs/data/crypto/experiments.json` | Separate prospective model/threshold ledgers |
 | `docs/data/crypto/history/YYYY-MM-DD.jsonl.gz` | Timestamped quote depth, model, settings, decisions and settlement events |
 | `docs/data/crypto/prices/btc/YYYY-MM-DD-1S.jsonl.gz` | New BTC seconds; ETH uses the separate `prices/eth` folder |
 | `docs/data/crypto/prices/btc/YYYY-MM-DD-1M.jsonl.gz` | New BTC minute training prices; ETH has independent minute archives |

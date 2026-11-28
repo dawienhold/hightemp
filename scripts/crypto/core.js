@@ -2,7 +2,7 @@
 
 // Research mathematics and a paper ledger only. No account or order API exists here.
 const crypto = require('node:crypto');
-const VERSION = 'crypto-research-0.3.0';
+const VERSION = 'crypto-research-0.4.0';
 const ASSETS = Object.freeze({
   btc: {symbol: 'btc', name: 'Bitcoin', indexSymbol: 'BRTI', instrumentPrefix: 'cpc'},
   eth: {symbol: 'eth', name: 'Ethereum', indexSymbol: 'ETHUSD_RTI', instrumentPrefix: 'cpceth'}
@@ -51,6 +51,8 @@ function parseMarket(raw) {
     priceDecimals: Number.isInteger(t.priceDecimals) ? t.priceDecimals : 2,
     rulesVerified: verified, rulesHash: crypto.createHash('sha256').update(rules).digest('hex'),
     description: rules, feeCoefficient: fee, status: raw.status || 'UNKNOWN',
+    minimumTradeQty: finite(raw.minimumTradeQty) ? Number(raw.minimumTradeQty) : null,
+    orderPriceMinTickSize: finite(raw.orderPriceMinTickSize) ? Number(raw.orderPriceMinTickSize) : null,
     active: raw.active === true && raw.closed !== true,
     url: 'https://polymarket.us/event/' + (raw.events?.[0]?.slug || raw.slug.replace(new RegExp('^' + spec.instrumentPrefix + '-'), ''))
   };

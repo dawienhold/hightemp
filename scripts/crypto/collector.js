@@ -3,6 +3,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const zlib = require('node:zlib');
 const C = require('./core');
+const Fees = require('./fees');
+const Experiments = require('./experiments');
 const BASE = 'https://gateway.polymarket.us';
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 function readJSON(file, fallback) {
@@ -59,6 +61,7 @@ async function collect(root, config, options = {}) {
   try {
     state = migrateState(readJSON(path.join(out, 'state.json'), {schemaVersion: 1, version: C.VERSION, startedAt, lastSuccessAt: null, markets: {}, trades: []}));
     const previous = readJSON(path.join(out, 'latest.json'), null);
+    Experiments.initialize(state, cfg, startedAt);
     await Promise.all(cfg.assets.map(async asset => {
       const g = groups[asset] = {...C.ASSETS[asset], minutes: [], seconds: [], errors: [], model: {asset, version: C.VERSION, status: 'UNAVAILABLE', samples: 0}};
       const to = Math.floor(clock() / 1000);
@@ -113,6 +116,10 @@ async function collect(root, config, options = {}) {
     // window cannot crowd a newly opened stream out of the collection limit.
     for (const m of markets.filter(m => Date.parse(m.endAt) > clock()).slice(0, cfg.maximumMarkets)) {
       const g = groups[m.asset];
+      const feeTerms = Fees.terms(cfg.feePolicy, clock(), m.feeCoefficient);
+      m.listedFeeCoefficient = m.feeCoefficient;
+      m.feeCoefficient = feeTerms.coefficient;
+      m.feeTerms = feeTerms;
       const row = {...m, book: null, valuation: null, baseline: null, diagnostics: null, decision: {status: 'WAIT', reasons: ['Waiting for observations'], candidate: null}};
       const saved = state.markets[m.slug] || {...m, firstObservedAt: C.iso(clock())};
       Object.assign(saved, m, {lastObservedAt: C.iso(clock())}); state.markets[m.slug] = saved;
@@ -135,21 +142,42 @@ async function collect(root, config, options = {}) {
             modelVersion: C.VERSION, minutesRemaining: (Date.parse(m.endAt) - at) / 60000};
         }
         state.markets[m.slug] = saved;
-        if (row.decision.candidate && !state.trades.some(t => t.market === m.slug)) {
+        const values = {har: value, baseline, ewma: diagnostics.ewma};
+        const firstDecisions = Experiments.decisions(m, book, values, g.model, at, cfg);
+        row.experimentDecisions = firstDecisions;
+        const needsBaseline = row.decision.candidate && !state.trades.some(t => t.market === m.slug);
+        const needsExperiment = firstDecisions.some(d => d.decision.candidate && !state.experiments.variants[d.id].trades.some(t => t.market === m.slug));
+        if (needsBaseline || needsExperiment) {
           await wait(cfg.simulatedLatencyMs);
+          // A later book must be valued against a newly fetched reference index.
+          // Reusing the original probability can manufacture an edge after a move.
+          const refreshTo = Math.floor(clock() / 1000);
+          const refresh = await read('/v1/asset-prices/history', {assets: 'crypto:' + m.asset, bucket: 'ASSET_PRICE_BUCKET_1S', from: refreshTo - 120, to: refreshTo});
+          const refreshed = C.parseCandles(refresh.data, 'ASSET_PRICE_BUCKET_1S', refreshTo * 1000, m.asset);
+          g.seconds = [...new Map([...g.seconds, ...refreshed].map(c => [c.at, c])).values()].sort((a, b) => a.at - b.at);
           const next = await read('/v1/markets/' + m.slug + '/book'), nextAt = Date.parse(next.receivedAt);
           const nextBook = C.parseBook(next.data, m.slug, next.receivedAt);
           if (Number(next.httpAge) > cfg.maxSourceAgeSeconds || nextAt - at < cfg.simulatedLatencyMs) nextBook.usable = false;
-          const d = C.decision(m, nextBook, value, g.model, nextAt, cfg);
-          if (d.candidate?.side !== row.decision.candidate.side) d.candidate = null;
+          const nextValue = C.valueMarket(m, g.model, g.seconds, nextAt);
+          const nextBaseline = C.valueMarket(m, g.model, g.seconds, nextAt, g.model.baselineVariance);
+          const nextDiagnostics = C.modelDiagnostics(m, g.model, g.seconds, nextAt, nextValue, nextBaseline);
+          const d = C.decision(m, nextBook, nextValue, g.model, nextAt, cfg);
+          if (d.candidate?.side !== row.decision.candidate?.side) d.candidate = null;
           const trade = C.openPaperTrade(state, m, d, nextAt, cfg, first.receivedAt);
           if (trade) {
+            Fees.annotate(trade, feeTerms);
+            trade.probabilityAtInitialSignal = trade.side === 'UP' ? value.pUp : value.pDown;
+            trade.probabilityAtExecution = d.candidate.probabilityAtSignal;
             trade.modelComparisonAtSignal = {harPUp: value.pUp, baselinePUp: baseline?.pUp ?? null, ewmaPUp: diagnostics.ewma?.pUp ?? null,
               probabilitySpread: diagnostics.probabilitySpread, directionDisagreement: diagnostics.directionDisagreement};
+            trade.modelComparisonAtExecution = {harPUp: nextValue.pUp, baselinePUp: nextBaseline?.pUp ?? null, ewmaPUp: nextDiagnostics.ewma?.pUp ?? null};
           }
+          const laterDecisions = Experiments.decisions(m, nextBook, {har: nextValue, baseline: nextBaseline, ewma: nextDiagnostics.ewma}, g.model, nextAt, cfg);
+          events.push(...Experiments.enter(state, m, firstDecisions, laterDecisions, nextAt, cfg, first.receivedAt, feeTerms));
+          row.executionCheck = {at: next.receivedAt, valuation: nextValue, baseline: nextBaseline, diagnostics: nextDiagnostics, decisions: laterDecisions};
           row.paperAction = trade ? 'SIMULATED_FILL' : 'NO_FILL';
           if (!trade) row.paperNote = d.candidate ? 'Aggregate exposure cap or available paper cash prevented an entry' : 'The later quote did not preserve the original qualifying edge or freshness';
-          events.push({kind: row.paperAction, asset: m.asset, market: m.slug, at: next.receivedAt, laterBook: nextBook, decision: d, trade});
+          events.push({kind: row.paperAction, asset: m.asset, market: m.slug, at: next.receivedAt, laterBook: nextBook, valuation: nextValue, decision: d, trade});
         } else if (state.trades.some(t => t.market === m.slug)) {row.paperAction = 'ALREADY_ENTERED'; row.paperNote = 'One paper position already exists for this contract';}
       } catch (e) {g.errors.push(m.slug + ': ' + e.message); row.decision = {status: 'WAIT', reasons: [e.message], candidate: null};}
       snapshots.push(row);
@@ -167,10 +195,7 @@ async function collect(root, config, options = {}) {
         if (m.status !== 'MARKET_STATUS_RESOLVED') continue;
         const response = await read('/v1/markets/' + m.slug + '/settlement');
         if (!C.settleRecord(m, response.data, clock())) throw new Error('Final binary settlement not confirmed');
-        for (const t of state.trades.filter(t => t.market === m.slug && t.status === 'OPEN')) {
-          t.status = 'SETTLED'; t.settledAt = m.resolvedAt; t.result = m.result;
-          t.payout = (t.side === 'UP' ? m.result : 1 - m.result) * t.quantity; t.pnl = t.payout - t.totalCost;
-        }
+        Experiments.settle(state, m, m.resolvedAt);
         events.push({kind: 'OFFICIAL_SETTLEMENT', asset: m.asset, market: m.slug, at: m.resolvedAt, result: m.result, source: response.url});
       } catch (e) {if (e.status !== 404) errors.push('Settlement ' + m.slug + ': ' + e.message);}
     }
@@ -195,13 +220,22 @@ async function collect(root, config, options = {}) {
     if (healthy) state.lastSuccessAt = at;
     const gapSeconds = previous?.collectedAt ? (Date.parse(startedAt) - Date.parse(previous.collectedAt)) / 1000 : null;
     const metrics = C.stats(state, cfg), btc = assets.btc;
+    const experiments = Experiments.summary(state, cfg);
+    state.collectionHealth ||= {samples: 0, gaps: 0, maxGapSeconds: 0};
+    state.collectionHealth.samples++;
+    if (gapSeconds > 360) state.collectionHealth.gaps++;
+    state.collectionHealth.maxGapSeconds = Math.max(state.collectionHealth.maxGapSeconds, gapSeconds || 0);
     const snapshot = {
       schemaVersion: 1, version: C.VERSION, venue: cfg.venue, mode: 'PAPER_RESEARCH', liveTradingEnabled: false,
       startedAt, collectedAt: at, lastSuccessAt: state.lastSuccessAt, health: healthy ? 'OK' : 'DEGRADED', errors,
-      cadence: {scheduledMinutes: 5, recoveryTriggers: true, guaranteed: false, gapSeconds, missedWindowWarning: gapSeconds > 360},
+      cadence: {scheduledMinutes: 5, mode: options.runtimeMode || 'single-snapshot', recoveryTriggers: true, guaranteed: false,
+        gapSeconds, missedWindowWarning: gapSeconds > 360, ...state.collectionHealth},
       config: cfg, assets, model: btc?.model || assets[cfg.assets[0]].model, spot: btc?.spot || null,
       priceHistory: btc?.priceHistory || [], markets: snapshots, stats: metrics, recentTrades: state.trades.slice(-100).reverse(),
       recentWindows: Object.values(state.markets).sort((a, b) => b.endAt.localeCompare(a.endAt)).slice(0, 100),
+      experiments, feeSummary: Fees.summary(state.trades),
+      liveFoundation: {status: 'DISABLED', maxBankrollUsd: 50, maxTradeCostUsd: 1, maxExposureUsd: 3, dailyLossLimitUsd: 5,
+        note: 'Code foundation only. No order submission implementation is enabled; a durable private host and account reconciliation are required.'},
       sources: {marketData: BASE, rules: 'https://docs.polymarket.us/trader-guide/crypto-schema'}
     };
     appendGzip(path.join(out, 'history', at.slice(0, 10) + '.jsonl.gz'), {startedAt, collectedAt: at, version: C.VERSION, config: cfg,
@@ -209,6 +243,7 @@ async function collect(root, config, options = {}) {
     state.version = C.VERSION; state.lastCollectedAt = at;
     atomic(path.join(out, 'state.json'), state);
     atomic(path.join(out, 'ledger.json'), {schemaVersion: 1, mode: 'PAPER_RESEARCH', generatedAt: at, trades: state.trades});
+    atomic(path.join(out, 'experiments.json'), {schemaVersion: 1, mode: 'PAPER_RESEARCH', generatedAt: at, ...state.experiments});
     atomic(path.join(out, 'latest.json'), snapshot);
     atomic(path.join(out, 'status.json'), {at, health: snapshot.health, lastSuccessAt: state.lastSuccessAt, errors});
     return snapshot;

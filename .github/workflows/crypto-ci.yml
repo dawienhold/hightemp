@@ -1,0 +1,28 @@
+name: crypto-checks
+on:
+  pull_request:
+    paths: ['scripts/crypto/**', 'scripts/crypto-live/**', 'tools/crypto*.test.js', 'deploy/crypto/**', 'docs/crypto.*', '.github/workflows/crypto*.yml']
+  push:
+    branches: [main]
+    paths: ['scripts/crypto/**', 'scripts/crypto-live/**', 'tools/crypto*.test.js', 'deploy/crypto/**', 'docs/crypto.*', '.github/workflows/crypto*.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts/crypto
+            scripts/crypto-live
+            scripts/crypto-freshness.js
+            tools
+            docs/crypto.js
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tools/crypto*.test.js
+      - run: node --check docs/crypto.js

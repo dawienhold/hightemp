@@ -16,7 +16,8 @@ on:
       - 'scripts/crypto.js'
       - 'scripts/crypto-freshness.js'
       - 'scripts/crypto/**'
-      - 'tools/crypto.test.js'
+      - 'scripts/crypto-live/**'
+      - 'tools/crypto*.test.js'
 
 permissions:
   contents: write
@@ -29,7 +30,7 @@ jobs:
   collect:
     if: ${{ github.event.repository.private == false && (github.event_name != 'workflow_run' || github.event.workflow_run.head_repository.full_name == github.repository) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
@@ -40,7 +41,8 @@ jobs:
             /scripts/crypto.js
             /scripts/crypto-freshness.js
             /scripts/crypto/
-            /tools/crypto.test.js
+            /scripts/crypto-live/
+            /tools/crypto*.test.js
             /docs/data/crypto/
       - uses: actions/setup-node@v4
         with:
@@ -52,10 +54,12 @@ jobs:
         run: node scripts/crypto-freshness.js
       - name: Verify crypto models and paper accounting
         if: steps.freshness.outputs.needed == 'true'
-        run: node --test tools/crypto.test.js
+        run: node --test tools/crypto*.test.js
       - name: Collect BTC and ETH five- and fifteen-minute markets
         if: steps.freshness.outputs.needed == 'true'
-        run: node scripts/crypto.js
+        # Sample every 20s for three minutes once a runner actually starts.
+        # This improves within-run coverage; delayed GitHub starts remain visible.
+        run: node scripts/crypto/runner.js --duration-seconds 180 --interval-seconds 20
       - name: Publish crypto research archive
         if: ${{ always() && steps.freshness.outputs.needed == 'true' }}
         run: |

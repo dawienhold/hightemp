@@ -110,7 +110,7 @@
     if (!snapshot) return;
     const stale = Date.now() - Date.parse(snapshot.collectedAt) > 10 * 60000;
     set('stamp', 'Snapshot ' + age(snapshot.collectedAt));
-    set('health-label', lastLoadError ? 'Archive refresh failed' : stale ? 'Collector overdue' : snapshot.health === 'OK' ? 'Scheduled collection active' : 'Collection needs attention');
+    set('health-label', lastLoadError ? 'Archive refresh failed' : stale ? 'Collector overdue' : snapshot.health === 'OK' ? 'Research collection active' : 'Collection needs attention');
     const counts = {NO_EDGE: 0, WAIT: 0, PAPER_CANDIDATE: 0};
     for (const m of snapshot.markets || []) counts[m.decision?.status] = (counts[m.decision?.status] || 0) + 1;
     set('entry-status', stale ? 'Paper decisions are paused while the collector is overdue. The next fresh, qualifying signal can create a simulated entry.' :
@@ -187,6 +187,18 @@
       b.label, b.totalTrades, b.openTrades, b.settledTrades, pct(b.winRate), usd(b.realizedPnl), pct(b.returnOnSettledCost), cents(b.averageModeledEdge)
     ])));
     if (!stats.entryEdgeBuckets?.length) emptyTable('edge-groups-body', 8, 'Waiting for the new entry-edge summaries.');
+    const experiments = s.experiments;
+    set('experiments-cohort', experiments ? 'Prospective cohort began ' + dateTime(experiments.startedAt) + '. Historical entries are excluded; all nine variants share the same observations.' : 'Waiting for the new prospective experiment cohort.');
+    $('experiments-body').replaceChildren(...(experiments?.variants || []).map(v => row([
+      v.model.toUpperCase(), cents(v.minimumEdge), v.openTrades + v.settledTrades, v.settledTrades,
+      usd(v.realizedPnl), usd(v.fees?.projectedRebates), usd(v.fees?.stressPnlWithoutRebates), usd(v.openExposure)
+    ])));
+    if (!experiments?.variants?.length) emptyTable('experiments-body', 8, 'Waiting for the first prospective comparison.');
+    const feeStats = s.feeSummary || {};
+    const feeRows = [['Settled entries with the new fee policy', feeStats.trades || 0], ['Gross fees', usd(feeStats.grossFees)],
+      ['Gross paper P&L in this cohort', usd(feeStats.grossPnl)], ['Projected rebates, excluded from cash', usd(feeStats.projectedRebates)],
+      ['Projected P&L including rebates', usd(feeStats.projectedPnlWithRebates)], ['Stress P&L without rebates', usd(feeStats.stressPnlWithoutRebates)]];
+    $('fee-summary').replaceChildren(...feeRows.map(([label, text]) => {const d = el('div'); d.append(el('dt', label), el('dd', text)); return d;}));
     $('export-csv').disabled = false;
     $('streams-body').replaceChildren(...(stats.streams || []).map(r => row([
       r.asset.toUpperCase() + ' ' + r.horizon, r.observedWindows, r.forecastWindows, r.paperTrades,
@@ -195,12 +207,12 @@
     if (!stats.streams?.length) emptyTable('streams-body', 8, 'Waiting for the four-stream collector. Existing BTC records remain available.');
     const assetRows = Object.values(s.assets || {btc: {symbol: 'btc', model}});
     const coverage = [
-      ['Collection cadence', 'Every five minutes with recovery checks after other data jobs; all scheduling is best effort. Last gap: ' + (valid(s.cadence?.gapSeconds) ? Math.round(s.cadence.gapSeconds) + ' seconds.' : 'first collection.')],
+      ['Collection cadence', '20-second sampling during bounded GitHub sessions. Continuous-host mode is prepared; GitHub start times remain best effort. Runtime: ' + (s.cadence?.mode || 'single snapshot') + '. Last gap: ' + (valid(s.cadence?.gapSeconds) ? Math.round(s.cadence.gapSeconds) + ' seconds.' : 'first collection.')],
       ['Independent training samples', assetRows.map(a => a.symbol.toUpperCase() + ': ' + (a.model?.samples || 0).toLocaleString() + ' minute rows').join('; ') + '. Training rows do not count as paper trades.'],
       ['Model training periods', assetRows.map(a => a.symbol.toUpperCase() + ': ' + dateTime(a.model?.trainingFrom) + ' to ' + dateTime(a.model?.trainingThrough)).join('; ')],
       ['Last successful collection', s.lastSuccessAt ? dateTime(s.lastSuccessAt) : 'No fully healthy collection yet'],
       ['Paper entry settings', cfg.paperContractsPerOrder + ' contracts maximum; ' + cents(cfg.minimumEdge) + ' minimum net edge; ' + usd(cfg.paperMaxExposureUsd) + ' aggregate exposure cap.'],
-      ['Execution assumptions', cfg.simulatedLatencyMs / 1000 + 's minimum re-quote delay; ' + cents(cfg.slippageReserve) + ' adverse-price reserve per contract; fees from each market.'],
+      ['Execution assumptions', cfg.simulatedLatencyMs / 1000 + 's minimum delay, refreshed index and later book; ' + cents(cfg.slippageReserve) + ' adverse-price reserve per contract. Gross API fees gate entries; rebates are projections only.'],
       ['EWMA comparison settings', cfg.ewmaHalfLifeMinutes ? cfg.ewmaHalfLifeMinutes + '-minute half-life; up to ' + cfg.ewmaLookbackMinutes + ' minute returns. Diagnostic probabilities are recorded alongside HAR.' : 'Available after the next diagnostic collector run.'],
       ['Settlement', 'Official resolved status plus final binary payout. No local spot-price grading.'],
       ['Archive', 'Daily compressed price and quote history; complete paper ledger; source and receipt timestamps retained.']
@@ -229,10 +241,10 @@
     const b = $('export-csv'); b.disabled = true;
     try {
       const ledger = await getJSON('data/crypto/ledger.json');
-      const columns = ['id', 'market', 'asset', 'horizon', 'signalAt', 'enteredAt', 'endAt', 'side', 'quantity', 'averagePrice', 'fees', 'slippageReserve', 'totalCost', 'edge', 'entryMinimumEdge', 'entryPolicyVersion', 'probabilityAtSignal', 'breakevenProbability', 'expectedProfit', 'expectedReturnOnCost', 'harPUpAtSignal', 'ewmaPUpAtSignal', 'baselinePUpAtSignal', 'modelSpreadAtSignal', 'feeCoefficient', 'status', 'settledAt', 'payout', 'pnl'];
+      const columns = ['id', 'market', 'asset', 'horizon', 'signalAt', 'enteredAt', 'endAt', 'side', 'quantity', 'averagePrice', 'fees', 'slippageReserve', 'totalCost', 'edge', 'entryMinimumEdge', 'entryPolicyVersion', 'probabilityAtSignal', 'breakevenProbability', 'expectedProfit', 'expectedReturnOnCost', 'harPUpAtSignal', 'ewmaPUpAtSignal', 'baselinePUpAtSignal', 'modelSpreadAtSignal', 'feeCoefficient', 'feePolicyId', 'projectedRebate', 'stressFees', 'stressTotalCost', 'probabilityAtInitialSignal', 'probabilityAtExecution', 'status', 'settledAt', 'payout', 'pnl'];
       const quote = x => '"' + String(x ?? '').replace(/"/g, '""') + '"';
       const csv = [columns.join(','), ...(ledger.trades || []).map(t => {
-        const r = {...t, harPUpAtSignal: t.modelComparisonAtSignal?.harPUp, ewmaPUpAtSignal: t.modelComparisonAtSignal?.ewmaPUp,
+        const r = {...t, feePolicyId: t.feePolicy?.id, harPUpAtSignal: t.modelComparisonAtSignal?.harPUp, ewmaPUpAtSignal: t.modelComparisonAtSignal?.ewmaPUp,
           baselinePUpAtSignal: t.modelComparisonAtSignal?.baselinePUp, modelSpreadAtSignal: t.modelComparisonAtSignal?.probabilitySpread};
         return columns.map(k => quote(r[k])).join(',');
       })].join('\r\n');
