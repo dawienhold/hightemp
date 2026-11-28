@@ -83,7 +83,11 @@ async function startDesktop({codeRoot = path.join(__dirname, '../..'), dataRoot 
     if (prior && alive(prior.pid)) throw new Error('A paper bot may still be running; use its Stop shortcut first');
     const collectorLock = path.join(dataRoot, 'docs/data/crypto/.collector.lock');
     if (fs.existsSync(collectorLock)) {
-      if (!prior) throw new Error('Unowned collection lock found; refusing to overwrite local records');
+      let owner;
+      try {owner = JSON.parse(fs.readFileSync(collectorLock, 'utf8'));} catch { /* Legacy locks carry no verifiable owner. */ }
+      if (!prior || owner?.pid !== prior.pid || owner?.desktopSessionId !== prior.sessionId) {
+        throw new Error('Unowned collection lock found; refusing to overwrite local records');
+      }
       // Only recover this launcher's paper lock after its recorded process is gone.
       fs.unlinkSync(collectorLock); log('Recovered an interrupted local paper session; saved records were retained.');
     }
@@ -93,7 +97,7 @@ async function startDesktop({codeRoot = path.join(__dirname, '../..'), dataRoot 
   log('Dashboard: ' + origin + '/crypto.html'); log('Saved records: ' + dataRoot);
   log('Keep this Command Prompt window open. Use Stop Crypto Paper or Ctrl+C to stop safely.');
   if (openBrowser) launchBrowser(origin + '/crypto.html');
-  const completion = Promise.resolve().then(() => worker({root: dataRoot, signal: controller.signal,
+  const completion = Promise.resolve().then(() => worker({root: dataRoot, signal: controller.signal, desktopSessionId: sessionId,
     onSnapshot: s => log(new Date(s.collectedAt).toLocaleTimeString() + ' | ' + s.health + ' | ' + s.stats.openTrades + ' open paper positions | settled P&L $' + s.stats.realizedPnl.toFixed(2)),
     onError: e => log('Collection retry: ' + e.message)
   })).finally(async () => {

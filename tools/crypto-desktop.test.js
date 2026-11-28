@@ -57,7 +57,12 @@ test('duplicate starts do not launch a second worker or stop the existing listen
 test('stale desktop-owned paper locks recover saved data while unowned locks block startup', async t => {
   const fixture = setup(t), file = path.join(fixture.dataRoot, 'desktop-session.json');
   const meta = {app: APP, pid: 2147483647, port: 8787, token: 'a'.repeat(64), sessionId: 'b'.repeat(32)};
-  fs.writeFileSync(file, JSON.stringify(meta)); fs.writeFileSync(path.join(fixture.out, '.collector.lock'), '');
+  fs.writeFileSync(file, JSON.stringify(meta));
+  const lock = path.join(fixture.out, '.collector.lock');
+  fs.writeFileSync(lock, JSON.stringify({pid: process.pid, desktopSessionId: null}));
+  await assert.rejects(startDesktop({...fixture, port: 0, worker: waitForStop, log: () => {}}), /Unowned collection lock/);
+  assert.equal(JSON.parse(fs.readFileSync(lock)).pid, process.pid);
+  fs.writeFileSync(lock, JSON.stringify({pid: meta.pid, desktopSessionId: meta.sessionId}));
   const instance = await app(t, fixture);
   assert.ok(!fs.existsSync(path.join(fixture.out, '.collector.lock'))); assert.ok(fs.existsSync(path.join(fixture.out, 'ledger.json')));
   instance.stop(); await instance.completion;

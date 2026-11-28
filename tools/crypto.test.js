@@ -74,7 +74,7 @@ test('paper sweeps use depth, opposite-side quotes, per-market fees, rounding an
   const b = book(); b.asks = [{price: .5, quantity: 3.5}, {price: .6, quantity: 6.5}];
   const fill = C.sweep(b, 'UP', .8, .095, cfg);
   assert.equal(fill.quantity, 10); assert.equal(fill.fills.length, 2);
-  const fees = Math.ceil((3.5 * .095 * .5 * .5 + 6.5 * .095 * .6 * .4) * 100) / 100;
+  const fees = .23; // Cumulative fee rounds to 23 cents.
   assert.ok(Math.abs(fill.totalCost - (3.5 * .5 + 6.5 * .6 + fees + .1)) < 1e-10);
   b.asks[1].price = .79;
   assert.equal(C.sweep(b, 'UP', .8, .095, cfg).quantity, 3.5);
@@ -341,4 +341,32 @@ test('entry-edge groups have nonoverlapping boundaries and exclude open trades f
   assert.equal(get('3to5').totalTrades, 1); assert.equal(get('3to5').returnOnSettledCost, -.25);
   assert.equal(get('5plus').openTrades, 1); assert.equal(get('5plus').settledTrades, 0); assert.equal(get('5plus').returnOnSettledCost, null);
   assert.equal(get('unknown').settledTrades, 1); assert.equal(get('unknown').averageModeledEdge, null);
+});
+
+test('a second HTTP response must confirm a post-signal book and an advancing reference observation', async t => {
+  for (const lag of ['book', 'index']) {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'crypto-repeat-'));
+    t.after(() => fs.rmSync(root, {recursive: true, force: true}));
+    const raw = rawMarket(); let now = at, firstBookAt, initialIndexAt, delayed = false;
+    const read = async (route, query) => {
+      now += 15; let data;
+      if (route === '/v1/search') data = {events: [{markets: [raw]}]};
+      else if (route === '/v1/asset-prices/history') {
+        initialIndexAt ??= now;
+        data = history(query.bucket, lag === 'index' && delayed ? initialIndexAt : now);
+      } else if (route.endsWith('/book')) {
+        firstBookAt ??= now;
+        data = {marketData: {marketSlug: raw.slug, state: 'MARKET_STATE_OPEN',
+          transactTime: C.iso(lag === 'book' ? firstBookAt : now),
+          bids: [{px: {value: .19, currency: 'USD'}, qty: '100'}], offers: [{px: {value: .2, currency: 'USD'}, qty: '100'}]}};
+      } else throw Object.assign(new Error('Not listed'), {status: 404});
+      return {data, receivedAt: C.iso(now)};
+    };
+    const s = await collect(root, {...cfg, assets: ['btc']}, {read, clock: () => now,
+      pause: async ms => {now += ms; delayed = true;}});
+    assert.equal(s.markets[0].decision.status, 'PAPER_CANDIDATE');
+    assert.equal(s.markets[0].executionCheck[lag + 'Advanced'], false);
+    assert.equal(s.stats.openTrades, 0);
+    assert.ok(s.experiments.variants.every(v => v.openTrades === 0));
+  }
 });

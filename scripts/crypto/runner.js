@@ -11,11 +11,12 @@ function cachedReader(read, clock = Date.now) {
     const cacheable = route === '/v1/search' || (route === '/v1/asset-prices/history' && query.bucket === 'ASSET_PRICE_BUCKET_1M');
     if (!cacheable) return read(route, query); // Never cache order books or second prices.
     const key = route + ':' + (query.assets || query.query), hit = cache.get(key);
-    if (hit && clock() - hit.at < 30000) return hit.response;
-    const response = await read(route, query); cache.set(key, {at: clock(), response}); return response;
+    const minute = query.bucket === 'ASSET_PRICE_BUCKET_1M' ? Math.floor((query.to ?? clock() / 1000) / 60) : null;
+    if (hit && hit.minute === minute && clock() - hit.at < 30000) return hit.response;
+    const response = await read(route, query); cache.set(key, {at: clock(), minute, response}); return response;
   };
 }
-async function run({root, durationSeconds = Infinity, intervalSeconds = 20, signal, clock = Date.now,
+async function run({root, durationSeconds = Infinity, intervalSeconds = 20, signal, desktopSessionId, clock = Date.now,
   sleep = pause, collectOnce = collect, read, onSnapshot = () => {}, onError = () => {}}) {
   if (!(durationSeconds > 0) || !(intervalSeconds >= 10 && intervalSeconds <= 300)) throw new Error('Invalid runner timing');
   const started = clock(); let failures = 0, samples = 0;
@@ -23,7 +24,7 @@ async function run({root, durationSeconds = Infinity, intervalSeconds = 20, sign
   while (!signal?.aborted && clock() - started < durationSeconds * 1000) {
     const cycle = clock();
     try {
-      const snapshot = await collectOnce(root, cfg, {read: reader, clock, runtimeMode: Number.isFinite(durationSeconds) ? 'github-burst' : 'continuous'});
+      const snapshot = await collectOnce(root, cfg, {read: reader, clock, desktopSessionId, runtimeMode: Number.isFinite(durationSeconds) ? 'github-burst' : 'continuous'});
       failures = 0; samples++; await onSnapshot(snapshot);
     } catch (e) {failures++; await onError(e);}
     const remaining = durationSeconds * 1000 - (clock() - started);

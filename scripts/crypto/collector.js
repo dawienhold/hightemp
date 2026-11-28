@@ -50,6 +50,11 @@ function migrateState(state) {
   state.archivedByAsset ||= {btc: {second: state.lastArchivedSecond || 0, minute: state.lastArchivedMinute || 0}};
   return state;
 }
+function sameContract(saved, current) {
+  return saved.slug === current.slug && saved.asset === current.asset && saved.rulesHash === current.rulesHash &&
+    saved.startAt === current.startAt && saved.endAt === current.endAt &&
+    (saved.referencePrice == null || saved.referencePrice === current.referencePrice);
+}
 async function collect(root, config, options = {}) {
   const cfg = C.validateConfig(config), clock = options.clock || Date.now;
   const read = options.read || createReader(cfg, global.fetch, clock), wait = options.pause || pause;
@@ -59,6 +64,7 @@ async function collect(root, config, options = {}) {
   const errors = [], events = [], markets = [], groups = {};
   let state;
   try {
+    fs.writeFileSync(lock, JSON.stringify({pid: process.pid, desktopSessionId: options.desktopSessionId || null}));
     state = migrateState(readJSON(path.join(out, 'state.json'), {schemaVersion: 1, version: C.VERSION, startedAt, lastSuccessAt: null, markets: {}, trades: []}));
     const previous = readJSON(path.join(out, 'latest.json'), null);
     Experiments.initialize(state, cfg, startedAt);
@@ -77,7 +83,8 @@ async function collect(root, config, options = {}) {
       g.discovery = result(0, 'Market discovery'); g.minuteResponse = result(1, 'Minute history'); g.secondResponse = result(2, 'Reference history');
       if (g.minuteResponse) {
         try {
-          g.minutes = C.parseCandles(g.minuteResponse.data, 'ASSET_PRICE_BUCKET_1M', to * 1000, asset);
+          const historyAt = Date.parse(g.minuteResponse.startedAt ?? g.minuteResponse.receivedAt);
+          g.minutes = C.parseCandles(g.minuteResponse.data, 'ASSET_PRICE_BUCKET_1M', Math.min(to * 1000, historyAt), asset);
           g.model = {...C.fitVariance(g.minutes, cfg, clock()), asset,
             ewma: C.ewmaVariance(g.minutes, cfg.ewmaHalfLifeMinutes, cfg.ewmaLookbackMinutes)};
         }
@@ -122,19 +129,25 @@ async function collect(root, config, options = {}) {
       m.feeTerms = feeTerms;
       const row = {...m, book: null, valuation: null, baseline: null, diagnostics: null, decision: {status: 'WAIT', reasons: ['Waiting for observations'], candidate: null}};
       const saved = state.markets[m.slug] || {...m, firstObservedAt: C.iso(clock())};
+      if (!sameContract(saved, m)) {
+        const message = 'Contract terms changed after the first observation';
+        g.errors.push(m.slug + ': ' + message);
+        row.decision.reasons = [message]; snapshots.push(row); continue;
+      }
       Object.assign(saved, m, {lastObservedAt: C.iso(clock())}); state.markets[m.slug] = saved;
       try {
         const priceTo = Math.floor(clock() / 1000);
         const fresh = await read('/v1/asset-prices/history', {assets: 'crypto:' + m.asset, bucket: 'ASSET_PRICE_BUCKET_1S', from: priceTo - 120, to: priceTo});
         const newest = C.parseCandles(fresh.data, 'ASSET_PRICE_BUCKET_1S', priceTo * 1000, m.asset);
         g.seconds = [...new Map([...g.seconds, ...newest].map(c => [c.at, c])).values()].sort((a, b) => a.at - b.at);
+        const initialIndexAt = g.seconds.at(-1)?.at;
         const first = await read('/v1/markets/' + m.slug + '/book');
         const at = Date.parse(first.receivedAt), book = C.parseBook(first.data, m.slug, first.receivedAt);
         if (Number(first.httpAge) > cfg.maxSourceAgeSeconds) book.usable = false;
         const value = C.valueMarket(m, g.model, g.seconds, at), baseline = C.valueMarket(m, g.model, g.seconds, at, g.model.baselineVariance);
         const diagnostics = C.modelDiagnostics(m, g.model, g.seconds, at, value, baseline);
         Object.assign(row, {book, valuation: value, baseline, diagnostics, decision: C.decision(m, book, value, g.model, at, cfg), sampledAt: first.receivedAt});
-        Object.assign(saved, m, {lastObservedAt: first.receivedAt});
+        saved.lastObservedAt = first.receivedAt;
         if (!saved.forecast && value && baseline && m.active && m.status === 'MARKET_STATUS_OPEN' && g.model.status === 'PROVISIONAL' &&
             at - Date.parse(value.sourceAt) <= cfg.maxSourceAgeSeconds * 1000 && m.rulesVerified) {
           saved.forecast = {asset: m.asset, pUp: value.pUp, baselinePUp: baseline.pUp, ewmaPUp: diagnostics.ewma?.pUp ?? null,
@@ -157,7 +170,12 @@ async function collect(root, config, options = {}) {
           g.seconds = [...new Map([...g.seconds, ...refreshed].map(c => [c.at, c])).values()].sort((a, b) => a.at - b.at);
           const next = await read('/v1/markets/' + m.slug + '/book'), nextAt = Date.parse(next.receivedAt);
           const nextBook = C.parseBook(next.data, m.slug, next.receivedAt);
-          if (Number(next.httpAge) > cfg.maxSourceAgeSeconds || nextAt - at < cfg.simulatedLatencyMs) nextBook.usable = false;
+          // Receipt time alone can advance even when the exchange re-serves the original book.
+          const bookAdvanced = Date.parse(nextBook.sourceAt) > Date.parse(book.sourceAt) && Date.parse(nextBook.sourceAt) >= at;
+          const indexAdvanced = refreshed.length > 0 && refreshed.at(-1).at > initialIndexAt;
+          const nextTerms = Fees.terms(cfg.feePolicy, nextAt, m.listedFeeCoefficient);
+          const sameFeeSchedule = feeTerms.reviewed === nextTerms.reviewed && feeTerms.coefficient === nextTerms.coefficient;
+          if (!sameFeeSchedule || !bookAdvanced || !indexAdvanced || Number(next.httpAge) > cfg.maxSourceAgeSeconds || nextAt - at < cfg.simulatedLatencyMs) nextBook.usable = false;
           const nextValue = C.valueMarket(m, g.model, g.seconds, nextAt);
           const nextBaseline = C.valueMarket(m, g.model, g.seconds, nextAt, g.model.baselineVariance);
           const nextDiagnostics = C.modelDiagnostics(m, g.model, g.seconds, nextAt, nextValue, nextBaseline);
@@ -174,9 +192,10 @@ async function collect(root, config, options = {}) {
           }
           const laterDecisions = Experiments.decisions(m, nextBook, {har: nextValue, baseline: nextBaseline, ewma: nextDiagnostics.ewma}, g.model, nextAt, cfg);
           events.push(...Experiments.enter(state, m, firstDecisions, laterDecisions, nextAt, cfg, first.receivedAt, feeTerms));
-          row.executionCheck = {at: next.receivedAt, valuation: nextValue, baseline: nextBaseline, diagnostics: nextDiagnostics, decisions: laterDecisions};
-          row.paperAction = trade ? 'SIMULATED_FILL' : 'NO_FILL';
-          if (!trade) row.paperNote = d.candidate ? 'Aggregate exposure cap or available paper cash prevented an entry' : 'The later quote did not preserve the original qualifying edge or freshness';
+          row.executionCheck = {at: next.receivedAt, bookAdvanced, indexAdvanced, sameFeeSchedule, valuation: nextValue, baseline: nextBaseline, diagnostics: nextDiagnostics, decisions: laterDecisions};
+          row.paperAction = trade ? 'SIMULATED_FILL' : state.trades.some(t => t.market === m.slug) ? 'ALREADY_ENTERED' : 'NO_FILL';
+          if (row.paperAction === 'ALREADY_ENTERED') row.paperNote = 'One paper position already exists for this contract';
+          else if (!trade) row.paperNote = d.candidate ? 'Aggregate exposure cap or available paper cash prevented an entry' : 'The later quote did not preserve the original qualifying edge or freshness';
           events.push({kind: row.paperAction, asset: m.asset, market: m.slug, at: next.receivedAt, laterBook: nextBook, valuation: nextValue, decision: d, trade});
         } else if (state.trades.some(t => t.market === m.slug)) {row.paperAction = 'ALREADY_ENTERED'; row.paperNote = 'One paper position already exists for this contract';}
       } catch (e) {g.errors.push(m.slug + ': ' + e.message); row.decision = {status: 'WAIT', reasons: [e.message], candidate: null};}
@@ -190,7 +209,7 @@ async function collect(root, config, options = {}) {
       m.lastSettlementCheckAt = C.iso(clock());
       try {
         const detail = await read('/v1/market/slug/' + m.slug), verified = C.parseMarket(detail.data.market);
-        if (!verified || verified.slug !== m.slug || verified.asset !== m.asset || verified.rulesHash !== m.rulesHash) throw new Error('Settlement identity or rules changed');
+        if (!verified || !sameContract(m, verified)) throw new Error('Settlement identity or rules changed');
         m.status = verified.status;
         if (m.status !== 'MARKET_STATUS_RESOLVED') continue;
         const response = await read('/v1/markets/' + m.slug + '/settlement');
@@ -229,7 +248,7 @@ async function collect(root, config, options = {}) {
       schemaVersion: 1, version: C.VERSION, venue: cfg.venue, mode: 'PAPER_RESEARCH', liveTradingEnabled: false,
       startedAt, collectedAt: at, lastSuccessAt: state.lastSuccessAt, health: healthy ? 'OK' : 'DEGRADED', errors,
       cadence: {scheduledMinutes: 5, mode: options.runtimeMode || 'single-snapshot', recoveryTriggers: true, guaranteed: false,
-        gapSeconds, missedWindowWarning: gapSeconds > 360, ...state.collectionHealth},
+        gapSeconds, startIntervalSeconds: previous?.startedAt ? (Date.parse(startedAt) - Date.parse(previous.startedAt)) / 1000 : null, missedWindowWarning: gapSeconds > 360, ...state.collectionHealth},
       config: cfg, assets, model: btc?.model || assets[cfg.assets[0]].model, spot: btc?.spot || null,
       priceHistory: btc?.priceHistory || [], markets: snapshots, stats: metrics, recentTrades: state.trades.slice(-100).reverse(),
       recentWindows: Object.values(state.markets).sort((a, b) => b.endAt.localeCompare(a.endAt)).slice(0, 100),

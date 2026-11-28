@@ -18,7 +18,10 @@ account keys, and cannot submit real trades or connect to Robinhood.
    **http://127.0.0.1:8787/crypto.html**. The first collection can take a little
    time. If a browser does not open, double-click **Open Crypto Dashboard.cmd**.
 5. Check the local dashboard for a recent snapshot and a healthy collection.
-   It collects about every 20 seconds and refreshes the display every 5 seconds.
+   It aims to start a scan every 20 seconds. The dashboard checks for updates
+   every 5 seconds. Under **Collection & model health**, compare the time between
+   scan starts with that 20-second target. The laptop view flags data older
+   than 90 seconds as overdue.
 
 Double-click **Stop Crypto Paper.cmd** to stop. It asks the running bot to finish
 its active collection and save its files; it does not kill Node processes or
@@ -58,7 +61,8 @@ again; data in Local AppData is reused automatically. Do not run two copies
 against the same data folder, including through a separate terminal command.
 
 If Windows or the bot was forcibly closed, startup can recover an interrupted
-paper lock only when the previous recorded process is no longer running. It
+paper lock only when its saved owner matches the previous desktop session and that process
+is no longer running. It
 preserves saved records. An unknown lock or an apparently active process blocks
 startup instead of discarding state. Keep the error text for troubleshooting;
 do not delete state files to make it start.

@@ -1,10 +1,10 @@
 name: crypto-checks
 on:
   pull_request:
-    paths: ['scripts/crypto/**', 'scripts/crypto-live/**', 'tools/crypto*.test.js', 'deploy/crypto/**', 'docs/crypto.*', '*.cmd', '.github/workflows/crypto*.yml']
+    paths: ['scripts/crypto/**', 'scripts/crypto-live/**', 'tools/crypto*.test.js', 'deploy/crypto/**', 'docs/crypto.*', 'docs/nav.css', 'docs/downloads/crypto-windows-paper.zip', 'README-WINDOWS.md', 'tools/package-crypto-windows.py', 'scripts/crypto-freshness.js', '*.cmd', '.github/workflows/crypto*.yml']
   push:
     branches: [main]
-    paths: ['scripts/crypto/**', 'scripts/crypto-live/**', 'tools/crypto*.test.js', 'deploy/crypto/**', 'docs/crypto.*', '*.cmd', '.github/workflows/crypto*.yml']
+    paths: ['scripts/crypto/**', 'scripts/crypto-live/**', 'tools/crypto*.test.js', 'deploy/crypto/**', 'docs/crypto.*', 'docs/nav.css', 'docs/downloads/crypto-windows-paper.zip', 'README-WINDOWS.md', 'tools/package-crypto-windows.py', 'scripts/crypto-freshness.js', '*.cmd', '.github/workflows/crypto*.yml']
 permissions:
   contents: read
 jobs:
@@ -22,7 +22,12 @@ jobs:
             scripts/crypto-live
             scripts/crypto-freshness.js
             tools
-            docs/crypto.js
+            /docs/crypto.*
+            /docs/nav.css
+            /docs/downloads/crypto-windows-paper.zip
+            /README-WINDOWS.md
+            /docs/data/crypto/latest.json
+            /docs/data/crypto/status.json
             /*.cmd
           sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v4
@@ -31,3 +36,22 @@ jobs:
       - run: node --test tools/crypto*.test.js
         shell: bash
       - run: node --check docs/crypto.js
+      - run: python tools/package-crypto-windows.py --check
+      - name: Render the packaged dashboard with a recorded market snapshot
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -eu
+          out=$(mktemp -d)
+          python -m zipfile -e docs/downloads/crypto-windows-paper.zip "$out"
+          site="$out/HighTemp-Crypto-Paper/docs"
+          mkdir -p "$site/data/crypto"
+          cp docs/data/crypto/{latest,status}.json "$site/data/crypto/"
+          python -m http.server 8787 --bind 127.0.0.1 --directory "$site" > "$out/server.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid"' EXIT
+          url=http://127.0.0.1:8787/crypto.html
+          curl -fsS --retry 5 --retry-connrefused "$url" -o /dev/null
+          google-chrome --headless --no-sandbox --disable-gpu --virtual-time-budget=6000 --dump-dom "$url" > "$out/page.html"
+          grep -q 'id="version">crypto-research-' "$out/page.html"
+          grep -q 'open simulated trades' "$out/page.html"

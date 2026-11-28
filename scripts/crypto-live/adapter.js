@@ -22,7 +22,16 @@ function createAdapter({keyId, secretKey, transport = global.fetch, clock = Date
   }
   return {request, balances: () => request('GET', '/v1/account/balances'),
     positions: () => request('GET', '/v1/portfolio/positions'), openOrders: () => request('GET', '/v2/orders/open'),
-    preview: body => request('POST', '/v1/order/preview', body),
+    preview: order => {
+      if (!['BID', 'ASK'].includes(order?.side) || order.time_in_force !== 'TIME_IN_FORCE_IMMEDIATE_OR_CANCEL' ||
+          !(Number(order.quantity) > 0) || !Number.isFinite(Number(order.quantity)) ||
+          !/^[a-z0-9-]{1,160}$/.test(order.marketSlug || '') || order.price?.currency !== 'USD' ||
+          !(Number(order.price.value) > 0 && Number(order.price.value) < 1)) throw new Error('Valid IOC preview plan required');
+      return request('POST', '/v1/order/preview', {request: {marketSlug: order.marketSlug,
+        type: 'ORDER_TYPE_LIMIT', intent: order.side === 'BID' ? 'ORDER_INTENT_BUY_LONG' : 'ORDER_INTENT_BUY_SHORT',
+        price: order.price, quantity: Number(order.quantity), tif: order.time_in_force,
+        manualOrderIndicator: 'MANUAL_ORDER_INDICATOR_AUTOMATIC'}});
+    },
     submit: async () => {throw new Error('Live order submission is not implemented or enabled');}};
 }
 module.exports = {authHeaders, createAdapter};

@@ -1,23 +1,26 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
-const {checkRisk} = require('./risk');
+const {checkRisk, validOrderPlan} = require('./risk');
 function apply(records, event) {
   if (event.type === 'RESERVE') {
     const p = event.plan;
+    if (!validOrderPlan(p)) throw new Error('Invalid journal reservation');
     if (records[p.idempotencyKey] || Object.values(records).some(r => r.market === p.market)) throw new Error('Duplicate intent');
     records[p.idempotencyKey] = {...p, status: 'RESERVED', actualCost: 0, filledQuantity: 0}; return;
   }
   const r = records[event.key]; if (!r) throw new Error('Unknown intent');
-  if (event.type === 'UNKNOWN') {if (r.status === 'SETTLED') throw new Error('Intent already settled'); r.status = 'UNKNOWN'; return;}
+  if (event.type === 'UNKNOWN') {if (!['RESERVED', 'UNKNOWN', 'ACKNOWLEDGED', 'PARTIAL'].includes(r.status)) throw new Error('Execution is final or halted'); r.status = 'UNKNOWN'; return;}
   if (event.type === 'RECONCILE') {
     const x = event.report;
-    if (['SETTLED', 'REJECTED'].includes(r.status)) throw new Error('Intent is final');
-    if (!['ACKNOWLEDGED', 'PARTIAL', 'FILLED', 'CANCELED', 'REJECTED'].includes(x.status) || !x.orderId ||
+    if (['SETTLED', 'REJECTED', 'HALTED'].includes(r.status)) throw new Error('Intent is final');
+    if (!['ACKNOWLEDGED', 'PARTIAL', 'FILLED', 'CANCELED', 'REJECTED'].includes(x.status) || (typeof x.orderId !== 'string' || !x.orderId.trim()) ||
         !Number.isFinite(x.filledQuantity) || x.filledQuantity < r.filledQuantity || x.filledQuantity > r.quantity + 1e-8 ||
         !Number.isFinite(x.actualCost) || x.actualCost < r.actualCost ||
         (x.filledQuantity === 0 && x.actualCost !== 0) || (x.filledQuantity > 0 && x.actualCost <= 0) ||
-        (x.status === 'REJECTED' && x.filledQuantity !== 0) ||
+        (['ACKNOWLEDGED', 'REJECTED'].includes(x.status) && x.filledQuantity !== 0) ||
+        (x.status === 'PARTIAL' && !(x.filledQuantity > 0 && x.filledQuantity < r.quantity)) ||
+        (x.status === 'FILLED' && x.filledQuantity !== r.quantity) ||
         (r.orderId && r.orderId !== x.orderId)) throw new Error('Invalid or regressive reconciliation');
     if (r.status === 'CANCELED' || r.status === 'FILLED') {
       if (x.status !== r.status || x.actualCost !== r.actualCost || x.filledQuantity !== r.filledQuantity) throw new Error('Terminal execution changed');
@@ -36,7 +39,7 @@ function apply(records, event) {
 function openJournal(directory) {
   fs.mkdirSync(directory, {recursive: true, mode: 0o700});
   const lock = path.join(directory, 'writer.lock'), fd = fs.openSync(lock, 'wx', 0o600);
-  const file = path.join(directory, 'orders.jsonl'); let records = {}, sequence = 0, closed = false;
+  const file = path.join(directory, 'orders.jsonl'); let records = {}, sequence = 0, closed = false, writeFailed = false;
   try {
     if (fs.existsSync(file)) {
       const data = fs.readFileSync(file, 'utf8');
@@ -48,14 +51,16 @@ function openJournal(directory) {
     }
   } catch (e) {fs.closeSync(fd); fs.unlinkSync(lock); throw e;}
   function append(event) {
-    if (closed) throw new Error('Journal closed');
+    if (closed || writeFailed) throw new Error('Journal closed or requires recovery after a write failure');
     const draft = structuredClone(records); apply(draft, event);
-    const log = fs.openSync(file, 'a', 0o600);
-    try {fs.writeSync(log, JSON.stringify({...event, sequence: sequence + 1}) + '\n'); fs.fsyncSync(log);} finally {fs.closeSync(log);}
-    if (process.platform !== 'win32') {
-      const directoryFd = fs.openSync(directory, 'r');
-      try {fs.fsyncSync(directoryFd);} finally {fs.closeSync(directoryFd);}
-    }
+    try {
+      const log = fs.openSync(file, 'a', 0o600);
+      try {fs.writeFileSync(log, JSON.stringify({...event, sequence: sequence + 1}) + '\n'); fs.fsyncSync(log);} finally {fs.closeSync(log);}
+      if (process.platform !== 'win32') {
+        const directoryFd = fs.openSync(directory, 'r');
+        try {fs.fsyncSync(directoryFd);} finally {fs.closeSync(directoryFd);}
+      }
+    } catch (e) {writeFailed = true; throw e;}
     records = draft; sequence++;
   }
   return {get records() {return structuredClone(records);},

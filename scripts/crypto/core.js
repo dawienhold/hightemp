@@ -2,7 +2,8 @@
 
 // Research mathematics and a paper ledger only. No account or order API exists here.
 const crypto = require('node:crypto');
-const VERSION = 'crypto-research-0.4.0';
+const Fees = require('./fees');
+const VERSION = 'crypto-research-0.4.1';
 const ASSETS = Object.freeze({
   btc: {symbol: 'btc', name: 'Bitcoin', indexSymbol: 'BRTI', instrumentPrefix: 'cpc'},
   eth: {symbol: 'eth', name: 'Ethereum', indexSymbol: 'ETHUSD_RTI', instrumentPrefix: 'cpceth'}
@@ -16,7 +17,7 @@ function amount(x) {
 }
 function validateConfig(c) {
   if (c.venue !== 'POLYMARKET_US' || c.liveTradingEnabled !== false) throw new Error('This collector supports paper research only');
-  if (!Array.isArray(c.assets) || !c.assets.length || c.assets.some(a => !ASSETS[a]) || new Set(c.assets).size !== c.assets.length) throw new Error('Invalid research assets');
+  if (!Array.isArray(c.assets) || !c.assets.length || c.assets.some(a => !Object.hasOwn(ASSETS, a)) || new Set(c.assets).size !== c.assets.length) throw new Error('Invalid research assets');
   if (!Array.isArray(c.horizons) || c.horizons.length !== 2 || !c.horizons.includes(5) || !c.horizons.includes(15)) throw new Error('Both 5m and 15m horizons are required');
   if (c.maximumMarkets < c.assets.length * c.horizons.length) throw new Error('Market limit must cover every configured stream');
   for (const [key, lo, hi] of [
@@ -32,7 +33,7 @@ function validateConfig(c) {
 }
 function parseMarket(raw) {
   const t = raw?.assetPriceTerms;
-  const asset = t?.asset?.symbol?.toLowerCase(), spec = ASSETS[asset];
+  const asset = t?.asset?.symbol?.toLowerCase(), spec = Object.hasOwn(ASSETS, asset) && ASSETS[asset];
   const start = Date.parse(t?.windowStart), end = Date.parse(t?.windowEnd);
   if (!/^[a-z0-9-]{1,160}$/.test(raw?.slug || '') ||
       t?.marketType !== 'ASSET_PRICE_MARKET_TYPE_UP_DOWN' ||
@@ -58,7 +59,7 @@ function parseMarket(raw) {
   };
 }
 function parseCandles(payload, bucket, now, asset = 'btc') {
-  if (!ASSETS[asset]) throw new Error('Unsupported price asset');
+  if (!Object.hasOwn(ASSETS, asset)) throw new Error('Unsupported price asset');
   const series = payload?.series?.find(s => s.asset?.assetClass === 'ASSET_CLASS_CRYPTO' && s.asset.symbol?.toLowerCase() === asset);
   if (!series || series.currency !== 'USD' || series.bucket !== bucket || !Array.isArray(series.candles)) throw new Error('Unexpected ' + asset.toUpperCase() + ' reference history schema');
   const step = bucket === 'ASSET_PRICE_BUCKET_1M' ? 60 : 1;
@@ -225,7 +226,7 @@ function modelDiagnostics(m, model, seconds, now, har, baseline) {
 function sweep(book, side, probability, fee, cfg) {
   if (!finite(fee) || fee < 0 || fee > 1 || !book?.usable || !finite(probability)) return null;
   const levels = side === 'UP' ? book.asks : book.bids.map(l => ({price: 1 - l.price, quantity: l.quantity}));
-  let remaining = cfg.paperContractsPerOrder, cost = 0, fees = 0, quantity = 0, reserve = 0;
+  let remaining = cfg.paperContractsPerOrder, cost = 0, quantity = 0, reserve = 0;
   const fills = [];
   for (const l of levels) {
     const unitFee = fee * l.price * (1 - l.price), unitCost = l.price + unitFee + cfg.slippageReserve;
@@ -233,11 +234,11 @@ function sweep(book, side, probability, fee, cfg) {
     const q = Math.floor(Math.min(remaining, l.quantity) * 100) / 100;
     if (q <= 0) continue;
     fills.push({price: l.price, quantity: q}); quantity += q; remaining -= q;
-    cost += l.price * q; fees += unitFee * q; reserve += cfg.slippageReserve * q;
+    cost += l.price * q; reserve += cfg.slippageReserve * q;
     if (remaining < .01) break;
   }
   if (quantity < .01) return null;
-  fees = Math.ceil((fees - 1e-10) * 100) / 100;
+  const fees = Fees.roundedFee(fills, fee);
   const totalCost = cost + fees + reserve, edge = probability - totalCost / quantity;
   return edge >= cfg.minimumEdge ? {side, quantity, totalCost, fees, slippageReserve: reserve, averagePrice: cost / quantity, edge, fills, partial: remaining >= .01,
     probabilityAtSignal: probability, breakevenProbability: totalCost / quantity,

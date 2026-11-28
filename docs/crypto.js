@@ -10,7 +10,7 @@
   const dateTime = at => Number.isFinite(Date.parse(at)) ? new Date(at).toLocaleString([], {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}) : '—';
   const score = n => valid(n) ? Number(n).toFixed(4) : '—';
   const set = (id, value) => {$(id).textContent = value;};
-  let snapshot = null, selected = '', lastLoadError = null;
+  let snapshot = null, selected = '', lastLoadError = null, loading = false;
   function age(at) {
     const seconds = Math.max(0, Math.floor((Date.now() - Date.parse(at)) / 1000));
     if (!Number.isFinite(seconds)) return 'time unavailable';
@@ -108,7 +108,9 @@
   }
   function tick() {
     if (!snapshot) return;
-    const stale = Date.now() - Date.parse(snapshot.collectedAt) > 10 * 60000;
+    const local = snapshot.cadence?.mode === 'continuous';
+    const overdueMs = local ? 90000 : 600000;
+    const stale = Date.now() - Date.parse(snapshot.collectedAt) > overdueMs;
     set('stamp', 'Snapshot ' + age(snapshot.collectedAt));
     set('health-label', lastLoadError ? 'Archive refresh failed' : stale ? 'Collector overdue' : snapshot.health === 'OK' ? 'Research collection active' : 'Collection needs attention');
     const counts = {NO_EDGE: 0, WAIT: 0, PAPER_CANDIDATE: 0};
@@ -117,10 +119,10 @@
       'Paper entries are enabled. Latest check: ' + counts.NO_EDGE + ' with no qualifying edge; ' + counts.WAIT + ' waiting for usable data; ' + counts.PAPER_CANDIDATE + ' candidates. Entry requires at least ' + cents(snapshot.config?.minimumEdge) + ' edge after costs and a qualifying later quote.');
     const notes = [...(snapshot.errors || [])];
     if (lastLoadError) notes.unshift(lastLoadError + ' Last loaded data remain visible.');
-    if (stale) notes.unshift('No collection in the last 10 minutes. Prices and model values below are stored observations.');
+    if (stale) notes.unshift('No collection in the last ' + (local ? '90 seconds' : '10 minutes') + '. Prices and forecasts are from the last saved scan.');
     if (snapshot.cadence?.missedWindowWarning) notes.push('The previous collection gap was ' + Math.round(snapshot.cadence.gapSeconds / 60) + ' minutes; missed windows were not reconstructed.');
     $('notice').className = 'notice' + (!notes.length ? ' good' : '');
-    set('notice', notes.length ? notes.join(' ') : 'BTC and ETH five- and fifteen-minute research streams are collecting. Five-minute GitHub scheduling is best effort; all fills are simulated and forecasts are provisional.');
+    set('notice', notes.length ? notes.join(' ') : local ? 'Continuous BTC and ETH paper collection on this host. All fills are simulated.' : 'BTC and ETH five- and fifteen-minute research streams are collecting. Five-minute GitHub scheduling is best effort; all fills are simulated and forecasts are provisional.');
     const m = currentMarket();
     if (!m) {set('countdown', '—'); set('signal', 'No eligible crypto contracts were returned in this snapshot.'); return;}
     const seconds = Math.ceil((Date.parse(m.endAt) - Date.now()) / 1000);
@@ -207,7 +209,7 @@
     if (!stats.streams?.length) emptyTable('streams-body', 8, 'Waiting for the four-stream collector. Existing BTC records remain available.');
     const assetRows = Object.values(s.assets || {btc: {symbol: 'btc', model}});
     const coverage = [
-      ['Collection cadence', '20-second sampling during bounded GitHub sessions. Continuous-host mode is prepared; GitHub start times remain best effort. Runtime: ' + (s.cadence?.mode || 'single snapshot') + '. Last gap: ' + (valid(s.cadence?.gapSeconds) ? Math.round(s.cadence.gapSeconds) + ' seconds.' : 'first collection.')],
+      ['Collection cadence', (s.cadence?.mode === 'continuous' ? 'Continuous paper worker, targeting a scan every 20 seconds. ' : '20-second sampling during GitHub sessions. GitHub start times are best effort. ') + (valid(s.cadence?.startIntervalSeconds) ? 'Time between scan starts: ' + Math.round(s.cadence.startIntervalSeconds) + ' seconds. ' : '') + 'Time idle before this scan: ' + (valid(s.cadence?.gapSeconds) ? Math.round(s.cadence.gapSeconds) + ' seconds.' : 'first collection.')],
       ['Independent training samples', assetRows.map(a => a.symbol.toUpperCase() + ': ' + (a.model?.samples || 0).toLocaleString() + ' minute rows').join('; ') + '. Training rows do not count as paper trades.'],
       ['Model training periods', assetRows.map(a => a.symbol.toUpperCase() + ': ' + dateTime(a.model?.trainingFrom) + ' to ' + dateTime(a.model?.trainingThrough)).join('; ')],
       ['Last successful collection', s.lastSuccessAt ? dateTime(s.lastSuccessAt) : 'No fully healthy collection yet'],
@@ -221,19 +223,22 @@
     set('version', s.version + ' · Live execution disabled'); selectedMarket();
   }
   async function getJSON(url) {
-    const r = await fetch(url + '?t=' + Date.now(), {cache: 'no-store'});
+    const r = await fetch(url + '?t=' + Date.now(), {cache: 'no-store', signal: AbortSignal.timeout(12000)});
     if (!r.ok) throw new Error('HTTP ' + r.status); return r.json();
   }
-  async function load() {
+  async function load(event) {
+    if (loading) return;
+    loading = true;
     const button = $('refresh'); button.disabled = true;
     try {
-      const [data, status] = await Promise.allSettled([getJSON('data/crypto/latest.json'), getJSON('data/crypto/status.json')]);
-      if (data.status !== 'fulfilled') throw new Error('Latest archive unavailable. The collector may not have published its first snapshot.');
-      if (data.value.schemaVersion !== 1 || data.value.mode !== 'PAPER_RESEARCH') throw new Error('Unsupported research snapshot');
-      lastLoadError = status.status === 'fulfilled' && status.value.health === 'FAILED' ? status.value.errors.join('; ') : null;
-      render(data.value);
+      const status = await getJSON('data/crypto/status.json').catch(() => null);
+      lastLoadError = status?.health === 'FAILED' ? (status.errors || []).join(', ') || 'Collection failed' : null;
+      if (!event && snapshot && status?.at === snapshot.collectedAt) {tick(); return;}
+      const data = await getJSON('data/crypto/latest.json');
+      if (data.schemaVersion !== 1 || data.mode !== 'PAPER_RESEARCH') throw new Error('Unsupported research snapshot');
+      render(data);
     } catch (e) {lastLoadError = e.message; if (snapshot) tick(); else {set('notice', e.message); set('health-label', 'Awaiting published data');}}
-    finally {button.disabled = false;}
+    finally {loading = false; button.disabled = false;}
   }
   $('refresh').addEventListener('click', load);
   $('market-select').addEventListener('change', e => {selected = e.target.value; selectedMarket();});

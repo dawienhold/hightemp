@@ -62,8 +62,9 @@ Reviewed November 28, 2026 against https://docs.polymarket.us/fees.
 The current API coefficient is 0.0695; the advertised rebate is 70% through
 December 31, 2026. The policy expires at January 1, 2027, 00:00 Eastern.
 Gross fees gate entry and consume cash. Rebates are projected separately and
-never treated as available funds. Paper accounting conservatively rounds fees
-up to cents; real accounting must use the exchange's actual collected fees.
+never treated as available funds. Paper fills use the exchange's cumulative taker fee cap, rounded to the nearest
+cent with ties to even. Level 2 books aggregate resting orders at each price.
+Individual fill rounding can reduce the final fee below that cap.
 After expiration, paper entries use a conservative 0.11 coefficient with no
 rebate. This is a stress assumption, not a prediction of the future schedule.
 Live preflight refuses an expired/unreviewed fee schedule.
@@ -83,7 +84,8 @@ newer quotes, index and forecasts. An expired source or missing sample blocks
 the proposal. There is no demonstrated statistical edge in these defaults.
 
 `adapter.js` signs Polymarket US requests with Ed25519. It currently supports
-account reads and v1 previews only. v2 order plans use YES-book prices: UP is BID,
+account reads and v1 previews only. The preview adapter translates a v2 IOC plan
+into the wrapped v1 request with its buy intent and numeric quantity. v2 plans use YES-book prices: UP is BID,
 DOWN is ASK at `1 - down price`. The submission function always throws.
 No automatic retry is implemented. Never send an order with a new idempotency
 key after an ambiguous placement outcome.
@@ -91,8 +93,8 @@ key after an ambiguous placement outcome.
 `journal.js` persists order reservations with an fsync before a future network
 submission. One deterministic key per market and a single-writer lock prevent
 duplicate intent. Unknown outcomes reserve their full cost and block new orders.
-Partial/canceled fills retain conservative reserved exposure until confirmed
-settlement. Reconciliation uses cumulative fill quantity and actual total cost
+Working orders reserve their full cost. A confirmed fill or cancellation carries
+only the actual filled cost through settlement. Reconciliation uses cumulative fill quantity and actual total cost
 including collected fees. Malformed/truncated journals fail closed; they are
 never silently reset. A writer lock left after a crash requires verifying no
 worker is active and reconciling the account before manually removing it.

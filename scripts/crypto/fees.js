@@ -14,7 +14,12 @@ function terms(policy, now, listedCoefficient) {
     rebateRate: reviewed ? policy.projectedRebateRate : 0, stressCoefficient: policy.stressCoefficient};
 }
 function roundedFee(fills, coefficient) {
-  return Math.ceil((fills.reduce((s, f) => s + coefficient * f.quantity * f.price * (1 - f.price), 0) - 1e-10) * 100) / 100;
+  // Level 2 depth does not identify individual resting orders. Polymarket US
+  // caps all fill fees at the half-even rounding of the cumulative exact fee.
+  const cents = fills.reduce((s, f) => s + coefficient * f.quantity * f.price * (1 - f.price), 0) * 100;
+  const lower = Math.floor(cents);
+  const isHalf = Math.abs(cents - lower - .5) <= 4 * Number.EPSILON * Math.max(1, cents);
+  return (isHalf ? lower + lower % 2 : Math.round(cents)) / 100;
 }
 function annotate(trade, feeTerms) {
   if (!trade) return;

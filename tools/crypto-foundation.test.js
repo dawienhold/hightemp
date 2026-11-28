@@ -25,7 +25,9 @@ function fixture() {
 }
 function proposed(market = 'btc-test', cost = 1) {
   return {market, asset: 'btc', horizon: '5m', side: 'UP', quantity: 2, maxCost: cost,
-    idempotencyKey: market, calculatedAt: iso(now)};
+    idempotencyKey: Risk.intentKey(market), calculatedAt: iso(now), endAt: iso(now + 120000),
+    probability: .8, feePolicy: cfg.feePolicy.id, order: {marketSlug: market, side: 'BID', time_in_force: 'TIME_IN_FORCE_IMMEDIATE_OR_CANCEL',
+      price: {value: '0.45', currency: 'USD'}, quantity: '2'}};
 }
 const account = {availableCash: 50, asOf: iso(now), reconciled: true};
 test('API fee promotion expires at the Eastern boundary; rebates never discount trade cash', () => {
@@ -113,25 +115,25 @@ test('persistent reservations survive restart and unknown outcomes prevent dupli
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'crypto-journal-')); t.after(() => fs.rmSync(dir, {recursive: true, force: true}));
   let journal = openJournal(dir); journal.reserve(proposed(), account, pilot, now);
   assert.throws(() => openJournal(dir), /EEXIST/);
-  journal.unknown('btc-test'); journal.close(); journal = openJournal(dir);
-  assert.equal(journal.records['btc-test'].status, 'UNKNOWN');
+  journal.unknown(Risk.intentKey('btc-test')); journal.close(); journal = openJournal(dir);
+  assert.equal(journal.records[Risk.intentKey('btc-test')].status, 'UNKNOWN');
   assert.throws(() => journal.reserve(proposed('eth-test'), account, pilot, now), /Unreconciled/);
-  journal.reconcile('btc-test', {status: 'CANCELED', orderId: 'exchange-1', filledQuantity: 1, actualCost: .4, maxCost: 100});
-  assert.equal(journal.records['btc-test'].maxCost, 1);
-  assert.equal(Risk.checkRisk(journal.records, proposed('other'), account, pilot, now).outstanding, 1);
-  journal.settle('btc-test', 'btc-test', 0, iso(now));
-  assert.equal(journal.records['btc-test'].pnl, -.4);
+  journal.reconcile(Risk.intentKey('btc-test'), {status: 'CANCELED', orderId: 'exchange-1', filledQuantity: 1, actualCost: .4, maxCost: 100});
+  assert.equal(journal.records[Risk.intentKey('btc-test')].maxCost, 1);
+  assert.equal(Risk.checkRisk(journal.records, proposed('other'), account, pilot, now).outstanding, .4);
+  journal.settle(Risk.intentKey('btc-test'), 'btc-test', 0, iso(now));
+  assert.equal(journal.records[Risk.intentKey('btc-test')].pnl, -.4);
   assert.throws(() => journal.reserve(proposed(), account, pilot, now), /already/);
-  journal.close(); journal = openJournal(dir); assert.equal(journal.records['btc-test'].status, 'SETTLED'); journal.close();
+  journal.close(); journal = openJournal(dir); assert.equal(journal.records[Risk.intentKey('btc-test')].status, 'SETTLED'); journal.close();
 });
 test('invalid reconciliation and incomplete journals fail closed without resetting records', t => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'crypto-bad-journal-')); t.after(() => fs.rmSync(dir, {recursive: true, force: true}));
   const journal = openJournal(dir); journal.reserve(proposed(), account, pilot, now);
-  journal.reconcile('btc-test', {status: 'PARTIAL', orderId: 'one', filledQuantity: 1, actualCost: .5});
-  assert.throws(() => journal.reconcile('btc-test', {status: 'PARTIAL', orderId: 'one', filledQuantity: .5, actualCost: .2}), /regressive/);
-  assert.throws(() => journal.settle('btc-test', 'wrong', 1, iso(now)), /settlement/);
-  journal.reconcile('btc-test', {status: 'FILLED', orderId: 'one', filledQuantity: 2, actualCost: 1.1});
-  assert.equal(journal.records['btc-test'].status, 'HALTED'); journal.close();
+  journal.reconcile(Risk.intentKey('btc-test'), {status: 'PARTIAL', orderId: 'one', filledQuantity: 1, actualCost: .5});
+  assert.throws(() => journal.reconcile(Risk.intentKey('btc-test'), {status: 'PARTIAL', orderId: 'one', filledQuantity: .5, actualCost: .2}), /regressive/);
+  assert.throws(() => journal.settle(Risk.intentKey('btc-test'), 'wrong', 1, iso(now)), /settlement/);
+  journal.reconcile(Risk.intentKey('btc-test'), {status: 'FILLED', orderId: 'one', filledQuantity: 2, actualCost: 1.1});
+  assert.equal(journal.records[Risk.intentKey('btc-test')].status, 'HALTED'); journal.close();
   const file = path.join(dir, 'orders.jsonl'); fs.appendFileSync(file, '{');
   assert.throws(() => openJournal(dir), /Incomplete journal/); assert.ok(fs.readFileSync(file, 'utf8').endsWith('{'));
 });
@@ -151,4 +153,61 @@ test('offline readiness never exposes credential values or claims live/account v
   assert.equal(result.credentialsConfigured, true); assert.equal(result.readyForLiveTrading, false);
   assert.equal(result.accountReconciled, false); assert.equal(result.orderSubmissionEnabled, false);
   assert.ok(!JSON.stringify(result).includes('never-log-this')); assert.equal(result.plans.length, 1);
+});
+
+test('paper fees use the half-even cumulative cap, including exact half-cent ties', () => {
+  const fee = (qty, coef) => Fees.roundedFee([{price: .5, quantity: qty}], coef);
+  assert.equal(fee(1, .02), 0);
+  assert.equal(fee(1, .1), .02);
+  assert.equal(fee(1, .14), .04);
+  assert.equal(fee(100, .0695), 1.74);
+  assert.equal(Fees.roundedFee([{price: .1, quantity: 100}], .0695), .63);
+});
+
+test('cached incomplete minute bars are requested again when a new minute closes', async () => {
+  let count = 0, clock = now - 3000;
+  const read = cachedReader(async () => ++count, () => clock);
+  const query = () => ({assets: 'crypto:btc', bucket: 'ASSET_PRICE_BUCKET_1M', to: Math.floor(clock / 1000)});
+  assert.equal(await read('/v1/asset-prices/history', query()), 1);
+  clock += 5000;
+  assert.equal(await read('/v1/asset-prices/history', query()), 2);
+});
+
+test('v2 plans generate a wrapped v1 preview with YES price and correct intent', async () => {
+  const captures = [];
+  const adapter = createAdapter({keyId: 'fixture', secretKey: Buffer.alloc(32).toString('base64'),
+    transport: async (url, options) => {captures.push([url, JSON.parse(options.body)]); return new Response('{}');}});
+  const s = fixture(), m = s.markets[0];
+  for (const probability of [.8, .1]) {
+    for (const val of [m.valuation, m.baseline, m.diagnostics.ewma]) val.pUp = probability;
+    const {order} = Risk.plan(s, m, pilot, now);
+    await adapter.preview(order);
+    const [url, body] = captures.at(-1);
+    assert.equal(url, 'https://api.polymarket.us/v1/order/preview');
+    assert.deepEqual(body, {request: {marketSlug: m.slug, type: 'ORDER_TYPE_LIMIT', price: order.price,
+      intent: probability === .8 ? 'ORDER_INTENT_BUY_LONG' : 'ORDER_INTENT_BUY_SHORT', quantity: Number(order.quantity),
+      tif: 'TIME_IN_FORCE_IMMEDIATE_OR_CANCEL', manualOrderIndicator: 'MANUAL_ORDER_INDICATOR_AUTOMATIC'}});
+  }
+});
+
+test('reservation rejects underfunded or inconsistent plans and accepts an authentic sized plan', () => {
+  const s = fixture(), p = Risk.plan(s, s.markets[0], pilot, now);
+  assert.equal(Risk.checkRisk({}, p, account, pilot, now).ok, true);
+  for (const invalid of [{...p, maxCost: .001}, {...p, endAt: iso(now)}, {...p, side: 'DOWN'},
+    {...p, order: {...p.order, quantity: '999'}}, {...p, probability: 0}]) {
+    assert.equal(Risk.checkRisk({}, invalid, account, pilot, now).ok, false);
+  }
+  s.markets[0].minimumTradeQty = 1e-10;
+  assert.throws(() => Risk.plan(s, s.markets[0], pilot, now), /increments/);
+});
+
+test('terminal fills cannot be reopened and a zero-fill cancellation releases exposure', t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'crypto-final-'));
+  const j = openJournal(dir), p = proposed(), key = p.idempotencyKey;
+  t.after(() => {j.close(); fs.rmSync(dir, {recursive: true, force: true});});
+  j.reserve(p, account, pilot, now);
+  assert.throws(() => j.reconcile(key, {status: 'FILLED', orderId: '1', filledQuantity: 1, actualCost: .4}), /Invalid/);
+  j.reconcile(key, {status: 'CANCELED', orderId: '1', filledQuantity: 0, actualCost: 0});
+  assert.throws(() => j.unknown(key), /final/);
+  assert.equal(Risk.checkRisk(j.records, proposed('next'), account, pilot, now).outstanding, 0);
 });
