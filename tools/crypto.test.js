@@ -150,6 +150,14 @@ test('collector preserves later-book fills, idempotency, price archives and offi
   const third = await collect(root, btcCfg, opts);
   assert.equal(third.stats.settledTrades, 1); assert.equal(third.stats.scoredMarkets, 1);
   assert.ok(third.stats.realizedPnl > 0); assert.equal(third.stats.openExposure, 0);
+  const archive = JSON.parse(fs.readFileSync(path.join(root, 'docs/data/crypto/experiments.json')));
+  const forward = archive.variants['btc-5m-har-2-forward'].trades;
+  const inverse = archive.variants['btc-5m-har-2-inverse'].trades;
+  assert.equal(forward.length, 1); assert.equal(inverse.length, 1);
+  assert.equal(forward[0].status, 'SETTLED'); assert.equal(inverse[0].status, 'SETTLED');
+  assert.equal(forward[0].pairId, inverse[0].pairId); assert.equal(forward[0].quantity, inverse[0].quantity);
+  assert.ok(forward[0].pnl > 0 && inverse[0].pnl < 0);
+  assert.equal(archive.variants['btc-15m-har-5-after-60s'].trades.length, 0);
   const log = zlib.gunzipSync(fs.readFileSync(path.join(root, 'docs/data/crypto/history/2026-11-28.jsonl.gz'))).toString().trim().split('\n').map(JSON.parse);
   assert.equal(log.length, 3); assert.ok(log[0].events.some(e => e.kind === 'SIMULATED_FILL'));
   assert.ok(log[2].events.some(e => e.kind === 'OFFICIAL_SETTLEMENT'));

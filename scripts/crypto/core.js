@@ -3,7 +3,7 @@
 // Research mathematics and a paper ledger only. No account or order API exists here.
 const crypto = require('node:crypto');
 const Fees = require('./fees');
-const VERSION = 'crypto-research-0.4.1';
+const VERSION = 'crypto-research-0.5.0';
 const ASSETS = Object.freeze({
   btc: {symbol: 'btc', name: 'Bitcoin', indexSymbol: 'BRTI', instrumentPrefix: 'cpc'},
   eth: {symbol: 'eth', name: 'Ethereum', indexSymbol: 'ETHUSD_RTI', instrumentPrefix: 'cpceth'}
@@ -223,15 +223,17 @@ function modelDiagnostics(m, model, seconds, now, har, baseline) {
     fastToHarVolatilityRatio: model.ewma?.minuteVariance > 0 && model.minuteVariance > 0 ? Math.sqrt(model.ewma.minuteVariance / model.minuteVariance) : null,
     use: 'Research comparison only; HAR remains the entry probability'};
 }
-function sweep(book, side, probability, fee, cfg) {
+function sweep(book, side, probability, fee, cfg, minimumEdge = cfg.minimumEdge) {
   if (!finite(fee) || fee < 0 || fee > 1 || !book?.usable || !finite(probability)) return null;
   const levels = side === 'UP' ? book.asks : book.bids.map(l => ({price: 1 - l.price, quantity: l.quantity}));
   let remaining = cfg.paperContractsPerOrder, cost = 0, quantity = 0, reserve = 0;
   const fills = [];
   for (const l of levels) {
     const unitFee = fee * l.price * (1 - l.price), unitCost = l.price + unitFee + cfg.slippageReserve;
-    if (unitCost >= 1 || probability - unitCost < cfg.minimumEdge) break;
-    const q = Math.floor(Math.min(remaining, l.quantity) * 100) / 100;
+    if (unitCost >= 1 || (minimumEdge !== null && probability - unitCost < minimumEdge)) break;
+    // A fillable 1.15 contracts can be represented as 114.99999999999999 hundredths.
+    const hundredths = Math.min(remaining, l.quantity) * 100;
+    const q = Math.floor(hundredths + 4 * Number.EPSILON * Math.max(1, hundredths)) / 100;
     if (q <= 0) continue;
     fills.push({price: l.price, quantity: q}); quantity += q; remaining -= q;
     cost += l.price * q; reserve += cfg.slippageReserve * q;
@@ -240,7 +242,8 @@ function sweep(book, side, probability, fee, cfg) {
   if (quantity < .01) return null;
   const fees = Fees.roundedFee(fills, fee);
   const totalCost = cost + fees + reserve, edge = probability - totalCost / quantity;
-  return edge >= cfg.minimumEdge ? {side, quantity, totalCost, fees, slippageReserve: reserve, averagePrice: cost / quantity, edge, fills, partial: remaining >= .01,
+  // A mechanical inverse has no model edge requirement but must preserve a possible net win.
+  return (minimumEdge === null ? totalCost < quantity : edge >= minimumEdge) ? {side, quantity, totalCost, fees, slippageReserve: reserve, averagePrice: cost / quantity, edge, fills, partial: remaining >= .01,
     probabilityAtSignal: probability, breakevenProbability: totalCost / quantity,
     expectedProfit: probability * quantity - totalCost,
     expectedReturnOnCost: totalCost > 0 ? (probability * quantity - totalCost) / totalCost : null} : null;
@@ -263,17 +266,21 @@ function decision(m, book, valuation, model, now, cfg) {
   const options = [sweep(book, 'UP', valuation.pUp, m.feeCoefficient, cfg), sweep(book, 'DOWN', valuation.pDown, m.feeCoefficient, cfg)].filter(Boolean).sort((a, b) => b.edge - a.edge);
   return options.length ? {status: 'PAPER_CANDIDATE', reasons: ['Provisional model; simulated orders only'], candidate: options[0]} : {status: 'NO_EDGE', reasons: ['No fillable edge above the configured threshold after costs'], candidate: null};
 }
-function openPaperTrade(state, m, d, now, cfg, signalAt) {
+function preparePaperTrade(state, m, d, now, cfg, signalAt) {
   if (!d.candidate || state.trades.some(t => t.market === m.slug)) return null;
   const c = d.candidate;
   const realized = state.trades.filter(t => t.status === 'SETTLED').reduce((s, t) => s + t.pnl, 0);
   const exposure = state.trades.filter(t => t.status === 'OPEN').reduce((s, t) => s + t.totalCost, 0);
   if (exposure + c.totalCost > cfg.paperMaxExposureUsd || exposure + c.totalCost > cfg.paperBankrollUsd + realized) return null;
-  const trade = {...c, id: m.slug + ':paper-v1', market: m.slug, asset: m.asset || 'btc', horizon: m.horizon, endAt: m.endAt,
+  return {...c, id: m.slug + ':paper-v1', market: m.slug, asset: m.asset || 'btc', horizon: m.horizon, endAt: m.endAt,
     enteredAt: iso(now), signalAt, modelVersion: VERSION, feeCoefficient: m.feeCoefficient,
     entryMinimumEdge: cfg.minimumEdge, entryPolicyVersion: VERSION,
     status: 'OPEN', payout: null, pnl: null, simulation: 'Later observed book, full depth, fee rounding and adverse-price reserve; no queue-fill claim'};
-  state.trades.push(trade); return trade;
+}
+function openPaperTrade(state, m, d, now, cfg, signalAt) {
+  const trade = preparePaperTrade(state, m, d, now, cfg, signalAt);
+  if (trade) state.trades.push(trade);
+  return trade;
 }
 function settleRecord(record, response, now) {
   if (response?.slug !== record.slug || ![0, 1].includes(response.settlement)) return false;
@@ -343,5 +350,5 @@ function stats(state, cfg) {
     comparison: comparisonScores(Object.values(state.markets)), entryEdgeBuckets: edgeBucketStats(state.trades)};
 }
 module.exports = {VERSION, ASSETS, iso, amount, validateConfig, parseMarket, parseCandles, studentCDF,
-  ewmaVariance, fitVariance, valueMarket, parseBook, modelDiagnostics, sweep, decision, openPaperTrade, settleRecord,
+  ewmaVariance, fitVariance, valueMarket, parseBook, modelDiagnostics, sweep, decision, preparePaperTrade, openPaperTrade, settleRecord,
   comparisonScores, edgeBucketStats, stats};

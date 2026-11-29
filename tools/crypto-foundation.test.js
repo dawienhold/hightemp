@@ -40,10 +40,10 @@ test('API fee promotion expires at the Eastern boundary; rebates never discount 
   assert.equal(t.totalCost, 5.28); assert.equal(t.pnl, 4.72); assert.ok(s.projectedPnlWithRebates > s.grossPnl);
   assert.ok(s.stressPnlWithoutRebates < s.grossPnl);
 });
-test('nine prospective variants begin empty without copying legacy wins and keep separate accounts', () => {
+test('prospective variants begin empty without copying legacy wins and keep separate accounts', () => {
   const old = {market: 'old-win', pnl: 100, status: 'SETTLED'}, state = {trades: [old]};
   Experiments.initialize(state, cfg, iso(now));
-  assert.equal(Object.keys(state.experiments.variants).length, 9);
+  assert.equal(Object.keys(state.experiments.variants).length, 16);
   assert.ok(Object.values(state.experiments.variants).every(v => !v.trades.length));
   const trade = {side: 'UP', quantity: 10, totalCost: 3, fees: .1, fills: [{price: .28, quantity: 10}], edge: .2};
   const first = [{id: 'har-5', decision: {candidate: trade}}], later = [{...first[0]}];
@@ -210,4 +210,70 @@ test('terminal fills cannot be reopened and a zero-fill cancellation releases ex
   j.reconcile(key, {status: 'CANCELED', orderId: '1', filledQuantity: 0, actualCost: 0});
   assert.throws(() => j.unknown(key), /final/);
   assert.equal(Risk.checkRisk(j.records, proposed('next'), account, pilot, now).outstanding, 0);
+});
+function experimentQuotes(m, at, up = .80, book = m.book) {
+  const value = {pUp: up, pDown: 1 - up, sourceAt: iso(at)};
+  return Experiments.decisions(m, {...book, sourceAt: iso(at)}, {har: value, ewma: value, baseline: value},
+    {status: 'PROVISIONAL'}, at, cfg);
+}
+test('upgrade adds fresh comparison accounts once and preserves the nine existing ledgers', () => {
+  const trades = [{market: 'old', pnl: 1, status: 'SETTLED'}], at = iso(now - 60000);
+  const legacy = Object.fromEntries(Experiments.definitions(cfg).filter(d => !d.group).map(d => [d.id, {...d, startedAt: at, trades}]));
+  const state = {experiments: {cohort: Experiments.COHORT, startedAt: at, variants: legacy}};
+  Experiments.initialize(state, cfg, iso(now));
+  Experiments.initialize(state, cfg, iso(now + 60000));
+  for (const v of Object.values(state.experiments.variants)) {
+    assert.equal(v.startedAt, v.group ? iso(now) : at);
+    assert.deepEqual(v.trades, v.group ? [] : trades);
+  }
+});
+test('the BTC delay requires a fresh first signal at or after 60s, with later re-entry possible', () => {
+  const m = {...fixture().markets[0], horizon: '15m', startAt: iso(now - 60000), feeCoefficient: .0695};
+  const state = {trades: []}; Experiments.initialize(state, cfg, iso(now - 60000));
+  const later = experimentQuotes(m, now + 2500);
+  const accounts = state.experiments.variants;
+  const early = experimentQuotes(m, now - 1);
+  assert.ok(!early.some(d => d.group === 'paired5'));
+  const enter = (first, at) => Experiments.enter(state, m, first, later, now + 2500, cfg, iso(at), Fees.terms(cfg.feePolicy, now));
+  enter(early, now - 1);
+  assert.equal(accounts['btc-15m-har-5'].trades.length, 1);
+  assert.equal(accounts['btc-15m-har-8'].trades.length, 1);
+  assert.equal(accounts['btc-15m-har-5-after-60s'].trades.length, 0);
+  enter(experimentQuotes(m, now), now);
+  enter(experimentQuotes(m, now), now);
+  assert.deepEqual(accounts['btc-15m-har-5-after-60s'].trades.map(t => t.signalAt), [iso(now)]);
+  assert.ok(!experimentQuotes({...m, asset: 'eth'}, now).some(d => d.group));
+});
+test('matched five-minute buys use both directions, depth and costs at confirmation and settle independently', () => {
+  for (const [asset, p, expectedSide] of [['btc', .80, 'UP'], ['eth', .10, 'DOWN']]) {
+    const m = {...fixture().markets[0], asset, horizon: '5m', feeCoefficient: .0695};
+    const state = {trades: []}; Experiments.initialize(state, cfg, iso(now));
+    const terms = Fees.terms(cfg.feePolicy, now);
+    const later = {...m.book, asks: [{price: .55, quantity: 10}], bids: [{price: .48, quantity: .90}, {price: .47, quantity: .25}]};
+    const select = rows => rows.filter(d => d.group === 'paired5');
+    const first = select(experimentQuotes(m, now, p));
+    const next = select(experimentQuotes(m, now + 2500, p, later));
+    const enter = (rows, limits = cfg) => Experiments.enter(state, m, first, rows, now + 2500, limits, iso(now), terms);
+    assert.equal(enter(select(experimentQuotes(m, now + 2500, 1 - p, later))).length, 0);
+    assert.equal(enter(select(experimentQuotes(m, now + 2500, p, {...later, bids: []}))).length, 0);
+    // Only one leg fits the cap. Neither portfolio receives a trade.
+    const costs = next.map(d => d.decision.candidate.totalCost);
+    enter(next, {...cfg, paperMaxExposureUsd: (costs[0] + costs[1]) / 2});
+    assert.ok(Object.values(state.experiments.variants).every(v => v.trades.length === 0));
+    const events = enter(next); assert.equal(events.length, 2); assert.equal(enter(next).length, 0);
+    const [fwd, inv] = events.map(e => e.trade);
+    assert.equal(fwd.side, expectedSide); assert.notEqual(inv.side, fwd.side); assert.equal(inv.signalSide, fwd.side);
+    assert.equal(fwd.pairId, inv.pairId); assert.equal(fwd.enteredAt, inv.enteredAt);
+    assert.equal(fwd.quantity, 1.15); assert.equal(inv.quantity, fwd.quantity);
+    assert.equal(inv.signalMinimumEdge, .02); assert.equal(inv.entryMinimumEdge, null); assert.ok(inv.edge < 0);
+    const up = fwd.side === 'UP' ? fwd : inv, down = fwd.side === 'DOWN' ? fwd : inv;
+    assert.equal(up.averagePrice, .55); assert.deepEqual(down.fills, [{price: .52, quantity: .9}, {price: .53, quantity: .25}]);
+    assert.ok(inv.fees > 0 && fwd.fees > 0);
+    Experiments.settle(state, {...m, result: 1}, iso(now + 120000));
+    assert.ok(Math.abs(up.pnl - (up.quantity - up.totalCost)) < 1e-12);
+    assert.equal(down.pnl, -down.totalCost);
+    assert.ok(fwd.pnl + inv.pnl < 0);
+    const summary = Experiments.summary(state, cfg).variants.find(v => v.id === inv.strategyId);
+    assert.equal(summary.extraTwoCentPnl, inv.pnl - .02 * inv.quantity);
+  }
 });

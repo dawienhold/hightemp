@@ -2,12 +2,21 @@
 const C = require('./core');
 const Fees = require('./fees');
 const COHORT = 'prospective-refreshed-api-v1';
+const bitcoinTests = [
+  {id: 'btc-15m-har-5', minimumEdge: .05},
+  {id: 'btc-15m-har-5-after-60s', minimumEdge: .05, delaySeconds: 60},
+  {id: 'btc-15m-har-8', minimumEdge: .08}
+].map(d => ({...d, model: 'har', asset: 'btc', horizon: '15m', group: 'bitcoin15'}));
+const sidePairs = ['btc', 'eth'].flatMap(asset => ['forward', 'inverse'].map(direction => ({
+  id: asset + '-5m-har-2-' + direction, model: 'har', asset, horizon: '5m', group: 'paired5', direction, minimumEdge: .02
+})));
 function definitions(cfg) {
   const thresholds = cfg.researchThresholds || [.02, .05, .08];
   if (!Array.isArray(thresholds) || thresholds.length !== 3 || thresholds.some((x, i) => x !== [.02, .05, .08][i])) throw new Error('Research thresholds must be 2, 5 and 8 cents');
-  return ['har', 'ewma', 'baseline'].flatMap(model => thresholds.map(minimumEdge => ({
+  const broad = ['har', 'ewma', 'baseline'].flatMap(model => thresholds.map(minimumEdge => ({
     id: model + '-' + Math.round(minimumEdge * 100), model, minimumEdge
   })));
+  return [...broad, ...bitcoinTests, ...sidePairs];
 }
 function initialize(state, cfg, at) {
   state.experiments ||= {cohort: COHORT, startedAt: at, variants: {}};
@@ -15,21 +24,82 @@ function initialize(state, cfg, at) {
   for (const d of definitions(cfg)) state.experiments.variants[d.id] ||= {...d, startedAt: at, trades: []};
   return state.experiments;
 }
-function decisions(m, book, values, model, now, cfg) {
-  return definitions(cfg).map(d => ({...d, decision: C.decision(m, book, values[d.model], model, now, {...cfg, minimumEdge: d.minimumEdge})}));
+function wait(reason) {
+  return {status: 'WAIT', reasons: [reason], candidate: null};
 }
-function enter(state, m, first, later, at, cfg, signalAt, feeTerms) {
-  const events = [];
-  for (const d of later) {
-    const initial = first.find(f => f.id === d.id)?.decision.candidate;
-    if (!initial || initial.side !== d.decision.candidate?.side) continue;
-    const v = state.experiments.variants[d.id];
-    const trade = C.openPaperTrade(v, m, d.decision, at, {...cfg, minimumEdge: d.minimumEdge}, signalAt);
-    if (trade) {
-      trade.strategyId = d.id; trade.cohort = COHORT; Fees.annotate(trade, feeTerms);
-      events.push({kind: 'EXPERIMENT_FILL', strategyId: d.id, market: m.slug, at: C.iso(at), trade});
+// Both paper accounts buy the same quantity from their respective sides of the
+// same book. Only the direction chosen by HAR has to clear the signal threshold.
+function pairedQuotes(m, book, original, cfg) {
+  const source = original.candidate;
+  if (!source) return {forward: original, inverse: original};
+  const opposite = source.side === 'UP' ? 'DOWN' : 'UP';
+  const oppositeProbability = 1 - source.probabilityAtSignal;
+  const limited = {...cfg, paperContractsPerOrder: source.quantity};
+  const inverse = C.sweep(book, opposite, oppositeProbability, m.feeCoefficient, limited, null);
+  if (inverse) {
+    const forward = inverse.quantity === source.quantity ? source :
+      C.sweep(book, source.side, source.probabilityAtSignal, m.feeCoefficient, {...limited, paperContractsPerOrder: inverse.quantity});
+    if (forward && Math.abs(forward.quantity - inverse.quantity) < 1e-8) {
+      return {forward: {...original, candidate: forward}, inverse: {...original, candidate: inverse}};
     }
   }
+  const skipped = wait('Both sides need executable depth at equal size after fees and the reserve');
+  return {forward: skipped, inverse: skipped};
+}
+function decisions(m, book, values, model, now, cfg) {
+  const result = [], signals = new Map();
+  let pair;
+  for (const d of definitions(cfg)) {
+    if (d.asset && (d.asset !== m.asset || d.horizon !== m.horizon)) continue;
+    const key = d.model + '-' + d.minimumEdge;
+    const rule = {...cfg, minimumEdge: d.minimumEdge};
+    if (!signals.has(key)) signals.set(key, C.decision(m, book, values[d.model], model, now, rule));
+    const signal = signals.get(key);
+    let decision = signal;
+    if (d.delaySeconds && !(now - Date.parse(m.startAt) >= d.delaySeconds * 1000)) {
+      decision = wait('Waiting for the first full minute after the contract opens');
+    } else if (d.direction) {
+      pair ||= pairedQuotes(m, book, signal, rule);
+      decision = pair[d.direction];
+    }
+    result.push({...d, decision, signalSide: signal.candidate?.side, signalEdge: signal.candidate?.edge});
+  }
+  return result;
+}
+function enter(state, m, first, later, at, cfg, signalAt, feeTerms) {
+  const events = [], matched = [];
+  function record(entry) {
+    const {trade, d, ledger} = entry;
+    Fees.annotate(trade, feeTerms);
+    ledger.trades.push(trade);
+    events.push({kind: 'EXPERIMENT_FILL', strategyId: d.id, market: m.slug, at: C.iso(at), trade});
+  }
+  for (const d of later) {
+    const initial = first.find(f => f.id === d.id);
+    const candidate = initial?.decision.candidate;
+    if (!candidate || candidate.side !== d.decision.candidate?.side) continue;
+    const ledger = state.experiments.variants[d.id];
+    const trade = C.preparePaperTrade(ledger, m, d.decision, at, {...cfg, minimumEdge: d.minimumEdge}, signalAt);
+    if (!trade) {
+      if (d.group && !ledger.trades.some(t => t.market === m.slug)) events.push({
+        kind: 'EXPERIMENT_SKIP', strategyId: d.id, market: m.slug, at: C.iso(at), signalAt,
+        reason: 'Paper cash or exposure limit', paired: !!d.direction
+      });
+      continue;
+    }
+    Object.assign(trade, {strategyId: d.id, cohort: COHORT});
+    if (d.group) Object.assign(trade, {windowStartAt: m.startAt, signalSide: d.signalSide,
+      initialSignalEdge: initial.signalEdge, confirmedSignalEdge: d.signalEdge,
+      probabilityAtInitialSignal: candidate.probabilityAtSignal, probabilityAtExecution: trade.probabilityAtSignal});
+    if (d.direction) {
+      trade.pairId = m.slug + '@' + signalAt;
+      trade.signalMinimumEdge = d.minimumEdge;
+      if (d.direction === 'inverse') trade.entryMinimumEdge = null;
+      matched.push({ledger, trade, d});
+    } else record({ledger, trade, d});
+  }
+  // The paired accounts either both pass their cash/exposure limits or both skip.
+  if (matched.length === 2) matched.forEach(record);
   return events;
 }
 function settle(state, market, at) {
@@ -42,10 +112,18 @@ function settle(state, market, at) {
 }
 function summary(state, cfg) {
   return {cohort: state.experiments.cohort, startedAt: state.experiments.startedAt,
-    note: 'Prospective independent paper accounts; shared observations, separate exposure limits. No retrospective entries or automatic winner selection.',
+    note: 'Independent paper accounts. Each forward/inverse pair uses the same signals and quantities.',
     variants: Object.values(state.experiments.variants).map(v => {
-      const stats = C.stats({markets: {}, trades: v.trades}, cfg);
-      return {id: v.id, model: v.model, minimumEdge: v.minimumEdge, ...stats, fees: Fees.summary(v.trades)};
+      const {trades, ...rule} = v;
+      const stats = C.stats({markets: {}, trades}, cfg);
+      const fees = Fees.summary(trades);
+      if (!v.group) return {...rule, ...stats, fees};
+      const settledQuantity = trades.reduce((sum, t) => sum + (t.status === 'SETTLED' ? t.quantity : 0), 0);
+      const resolvedWindows = Object.values(state.markets || {}).filter(m => m.asset === v.asset && m.horizon === v.horizon &&
+        m.startAt >= v.startedAt && [0, 1].includes(m.result)).length;
+      return {...rule, openTrades: stats.openTrades, settledTrades: stats.settledTrades, wins: stats.wins, realizedPnl: stats.realizedPnl,
+        maxDrawdown: stats.maxDrawdown, openExposure: stats.openExposure, resolvedWindows,
+        extraTwoCentPnl: stats.realizedPnl - .02 * settledQuantity, fees};
     })};
 }
 module.exports = {COHORT, definitions, initialize, decisions, enter, settle, summary};

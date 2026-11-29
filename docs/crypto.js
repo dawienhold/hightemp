@@ -190,12 +190,26 @@
     ])));
     if (!stats.entryEdgeBuckets?.length) emptyTable('edge-groups-body', 8, 'Waiting for the new entry-edge summaries.');
     const experiments = s.experiments;
-    set('experiments-cohort', experiments ? 'Prospective cohort began ' + dateTime(experiments.startedAt) + '. Historical entries are excluded; all nine variants share the same observations.' : 'Waiting for the new prospective experiment cohort.');
-    $('experiments-body').replaceChildren(...(experiments?.variants || []).map(v => row([
+    const variants = experiments?.variants || [];
+    const btcRules = variants.filter(v => v.group === 'bitcoin15');
+    const pairs = variants.filter(v => v.group === 'paired5');
+    $('bitcoin-tests').replaceChildren(...btcRules.map(v => row([
+      cents(v.minimumEdge) + (v.delaySeconds ? ' after ' + v.delaySeconds + 's' : ' from open'),
+      dateTime(v.startedAt), v.resolvedWindows, v.openTrades, v.settledTrades, usd(v.realizedPnl), usd(v.extraTwoCentPnl), usd(v.maxDrawdown)
+    ])));
+    $('paired-tests').replaceChildren(...pairs.map(v => row([
+      v.asset.toUpperCase() + ' ' + v.direction, dateTime(v.startedAt), v.openTrades, v.settledTrades, v.wins,
+      usd(v.realizedPnl), usd(v.extraTwoCentPnl), usd(v.maxDrawdown)
+    ])));
+    if (!btcRules.length) emptyTable('bitcoin-tests', 8, 'Waiting for the first snapshot from the updated collector.');
+    if (!pairs.length) emptyTable('paired-tests', 8, 'Waiting for the first snapshot from the updated collector.');
+    const broad = variants.filter(v => !v.group);
+    set('experiments-cohort', experiments ? 'All-market comparisons began ' + dateTime(experiments.startedAt) + '.' : 'Waiting for the first comparison.');
+    $('experiments-body').replaceChildren(...broad.map(v => row([
       v.model.toUpperCase(), cents(v.minimumEdge), v.openTrades + v.settledTrades, v.settledTrades,
       usd(v.realizedPnl), usd(v.fees?.projectedRebates), usd(v.fees?.stressPnlWithoutRebates), usd(v.openExposure)
     ])));
-    if (!experiments?.variants?.length) emptyTable('experiments-body', 8, 'Waiting for the first prospective comparison.');
+    if (!broad.length) emptyTable('experiments-body', 8, 'Waiting for the first prospective comparison.');
     const feeStats = s.feeSummary || {};
     const feeRows = [['Settled entries with the new fee policy', feeStats.trades || 0], ['Gross fees', usd(feeStats.grossFees)],
       ['Gross paper P&L in this cohort', usd(feeStats.grossPnl)], ['Projected rebates, excluded from cash', usd(feeStats.projectedRebates)],
