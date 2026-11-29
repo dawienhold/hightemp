@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "version": "1.1.0",
   "mode": "PAPER_ONLY",
-  "generatedAt": "2026-11-28T20:30:18.585Z",
+  "generatedAt": "2026-11-29T01:32:53.468Z",
   "transport": "Unauthenticated Polymarket US REST snapshots; no WebSocket",
   "liveOrdersPossible": false,
   "config": {
@@ -59,7 +59,7 @@
       "station": "KNYC",
       "date": "2026-11-28",
       "floorF": 51,
-      "kind": "ASOS_SIX_HOUR",
+      "kind": "CLI_PRELIMINARY",
       "conflict": false,
       "reason": null,
       "hourlyMaxAdvisoryF": 51.08,
@@ -69,7 +69,7 @@
       "station": "KMIA",
       "date": "2026-11-28",
       "floorF": 73,
-      "kind": "ASOS_SIX_HOUR",
+      "kind": "CLI_PRELIMINARY",
       "conflict": false,
       "reason": null,
       "hourlyMaxAdvisoryF": 73.03999999999999,
@@ -78,8 +78,8 @@
     {
       "station": "KMDW",
       "date": "2026-11-28",
-      "floorF": 52,
-      "kind": "ASOS_SIX_HOUR",
+      "floorF": 55,
+      "kind": "CLI_PRELIMINARY",
       "conflict": false,
       "reason": null,
       "hourlyMaxAdvisoryF": 53.96,
@@ -88,21 +88,21 @@
     {
       "station": "KLAX",
       "date": "2026-11-28",
-      "floorF": 68,
-      "kind": "ASOS_SIX_HOUR",
+      "floorF": 74,
+      "kind": "CLI_PRELIMINARY",
       "conflict": false,
       "reason": null,
-      "hourlyMaxAdvisoryF": 69.08000000000001,
+      "hourlyMaxAdvisoryF": 73.94,
       "fresh": true
     },
     {
       "station": "KSFO",
       "date": "2026-11-28",
-      "floorF": 58,
-      "kind": "ASOS_SIX_HOUR",
+      "floorF": 64,
+      "kind": "CLI_PRELIMINARY",
       "conflict": false,
       "reason": null,
-      "hourlyMaxAdvisoryF": 60.08,
+      "hourlyMaxAdvisoryF": 62.96,
       "fresh": true
     }
   ],
@@ -124,66 +124,54 @@
       "detail": null,
       "diagnostic": {
         "evidenceEliminated": false,
-        "noAskLevels": 5,
-        "displayedNoContracts": 614,
-        "noPriceWithinCap": true,
-        "noPriceWithinCapAfterBuffer": true,
-        "sourceAgeOnlyBlocked": false,
-        "quoteSourceAgeSeconds": 12.03,
+        "noAskLevels": 1,
+        "displayedNoContracts": 118,
+        "noPriceWithinCap": false,
+        "noPriceWithinCapAfterBuffer": false,
+        "sourceAgeOnlyBlocked": true,
+        "quoteSourceAgeSeconds": 165.928,
         "quoteReceiptAgeSeconds": 0,
-        "bookReasons": [],
+        "bookReasons": [
+          "Book timestamp too old for simulation"
+        ],
         "ruleIssues": [],
         "weatherFresh": true,
         "availablePaperBudgetU": 100000000,
         "sourceAgeBlockedCapacityU": null
       },
       "evidence": {
-        "id": "61784447a82fe6b24ca94cd04077b01b0237a0d8f13010abec3ac747a909e6c6",
-        "kind": "ASOS_SIX_HOUR",
+        "id": "8e393558cddef32762e2283bb721c72c0197714313de00d7ac81f75efec40616",
+        "kind": "CLI_PRELIMINARY",
         "floorF": 51,
-        "issuedAt": null,
-        "observedAt": "2026-11-28T17:51:00.000Z",
-        "firstSeenAt": "2026-11-28T20:27:03.241Z",
-        "sourceUrl": "https://aviationweather.gov/api/data/metar?ids=KNYC,KLGA,KEWR,KTEB,KJRB&format=json&hours=3"
+        "issuedAt": "2026-11-28T21:32:00.000Z",
+        "observedAt": null,
+        "firstSeenAt": "2026-11-29T01:29:38.105Z",
+        "sourceUrl": "https://api.weather.gov/products/a466d385-9650-4e06-aab0-d6424dcc9eda"
       },
       "weatherConflict": false,
       "book": {
-        "asOf": "2026-11-28T20:29:50.820Z",
-        "receivedAt": "2026-11-28T20:30:02.850Z",
-        "ageSeconds": 12.03,
-        "noAsk": 0.94,
+        "asOf": "2026-11-29T01:29:50.300Z",
+        "receivedAt": "2026-11-29T01:32:36.228Z",
+        "ageSeconds": 165.928,
+        "noAsk": 0.99,
         "state": "MARKET_STATE_OPEN",
-        "valid": true,
-        "reasons": [],
-        "sourceAgeSeconds": 12.03,
+        "valid": false,
+        "reasons": [
+          "Book timestamp too old for simulation"
+        ],
+        "sourceAgeSeconds": 165.928,
         "transport": {
-          "requestStartedAt": "2026-11-28T20:30:02.813Z",
-          "receivedAt": "2026-11-28T20:30:02.850Z",
-          "durationMs": 37,
-          "httpDate": "Sat, 28 Nov 2026 20:30:02 GMT",
-          "httpAge": "11",
+          "requestStartedAt": "2026-11-29T01:32:36.200Z",
+          "receivedAt": "2026-11-29T01:32:36.228Z",
+          "durationMs": 28,
+          "httpDate": "Sun, 29 Nov 2026 01:32:36 GMT",
+          "httpAge": "4",
           "cacheControl": "public, max-age=30"
         },
         "topNoAsks": [
           {
-            "priceU": 940000,
-            "qty": 17
-          },
-          {
-            "priceU": 950000,
-            "qty": 1
-          },
-          {
-            "priceU": 960000,
-            "qty": 118
-          },
-          {
-            "priceU": 970000,
-            "qty": 455
-          },
-          {
             "priceU": 990000,
-            "qty": 23
+            "qty": 118
           }
         ]
       },
@@ -212,8 +200,8 @@
         "noPriceWithinCap": false,
         "noPriceWithinCapAfterBuffer": false,
         "sourceAgeOnlyBlocked": true,
-        "quoteSourceAgeSeconds": 5842.116,
-        "quoteReceiptAgeSeconds": 0.344,
+        "quoteSourceAgeSeconds": 256.082,
+        "quoteReceiptAgeSeconds": 0.267,
         "bookReasons": [
           "Book timestamp too old for simulation"
         ],
@@ -223,32 +211,32 @@
         "sourceAgeBlockedCapacityU": null
       },
       "evidence": {
-        "id": "0668799af215cd91f3ced2d5bfac7da2ab61585b287828dd489d9d1451509944",
-        "kind": "ASOS_SIX_HOUR",
+        "id": "1f208683c8b3e99d71fb2c015943df46b5dea82ac8c3d160f242bb0fd8760052",
+        "kind": "CLI_PRELIMINARY",
         "floorF": 73,
-        "issuedAt": null,
-        "observedAt": "2026-11-28T17:53:00.000Z",
-        "firstSeenAt": "2026-11-28T20:27:03.241Z",
-        "sourceUrl": "https://aviationweather.gov/api/data/metar?ids=KMIA,KOPF,KTMB,KFLL,KMDW&format=json&hours=3"
+        "issuedAt": "2026-11-28T21:20:00.000Z",
+        "observedAt": null,
+        "firstSeenAt": "2026-11-29T01:29:38.308Z",
+        "sourceUrl": "https://api.weather.gov/products/25725d6f-518e-4032-bec3-aa8204f1762e"
       },
       "weatherConflict": false,
       "book": {
-        "asOf": "2026-11-28T18:52:40.962Z",
-        "receivedAt": "2026-11-28T20:30:03.078Z",
-        "ageSeconds": 5842.116,
+        "asOf": "2026-11-29T01:28:20.380Z",
+        "receivedAt": "2026-11-29T01:32:36.462Z",
+        "ageSeconds": 256.082,
         "noAsk": null,
         "state": "MARKET_STATE_OPEN",
         "valid": false,
         "reasons": [
           "Book timestamp too old for simulation"
         ],
-        "sourceAgeSeconds": 5842.116,
+        "sourceAgeSeconds": 256.082,
         "transport": {
-          "requestStartedAt": "2026-11-28T20:30:03.064Z",
-          "receivedAt": "2026-11-28T20:30:03.078Z",
-          "durationMs": 14,
-          "httpDate": "Sat, 28 Nov 2026 20:30:03 GMT",
-          "httpAge": "1",
+          "requestStartedAt": "2026-11-29T01:32:36.451Z",
+          "receivedAt": "2026-11-29T01:32:36.462Z",
+          "durationMs": 11,
+          "httpDate": "Sun, 29 Nov 2026 01:32:36 GMT",
+          "httpAge": "5",
           "cacheControl": "public, max-age=30"
         },
         "topNoAsks": []
@@ -284,8 +272,8 @@
         "noPriceWithinCap": false,
         "noPriceWithinCapAfterBuffer": false,
         "sourceAgeOnlyBlocked": true,
-        "quoteSourceAgeSeconds": 5580.188,
-        "quoteReceiptAgeSeconds": 0.349,
+        "quoteSourceAgeSeconds": 3188.868,
+        "quoteReceiptAgeSeconds": 0.261,
         "bookReasons": [
           "Book timestamp too old for simulation"
         ],
@@ -295,32 +283,32 @@
         "sourceAgeBlockedCapacityU": null
       },
       "evidence": {
-        "id": "f113228345a7989e0cd5c3a587fb4d895b984512405005435b30c512d92f9ef8",
-        "kind": "ASOS_SIX_HOUR",
-        "floorF": 52,
-        "issuedAt": null,
-        "observedAt": "2026-11-28T17:53:00.000Z",
-        "firstSeenAt": "2026-11-28T20:27:03.241Z",
-        "sourceUrl": "https://aviationweather.gov/api/data/metar?ids=KMIA,KOPF,KTMB,KFLL,KMDW&format=json&hours=3"
+        "id": "f7287527471a202eb31dd7ac61ecf15738d1df0e6d9f5ee33be4e3d974296aac",
+        "kind": "CLI_PRELIMINARY",
+        "floorF": 55,
+        "issuedAt": "2026-11-28T22:33:00.000Z",
+        "observedAt": null,
+        "firstSeenAt": "2026-11-29T01:29:38.616Z",
+        "sourceUrl": "https://api.weather.gov/products/5288c4f1-ce9b-4368-ba7e-c192b28c00ff"
       },
       "weatherConflict": false,
       "book": {
-        "asOf": "2026-11-28T18:57:03.391Z",
-        "receivedAt": "2026-11-28T20:30:03.579Z",
-        "ageSeconds": 5580.188,
+        "asOf": "2026-11-29T00:39:28.094Z",
+        "receivedAt": "2026-11-29T01:32:36.962Z",
+        "ageSeconds": 3188.868,
         "noAsk": null,
         "state": "MARKET_STATE_OPEN",
         "valid": false,
         "reasons": [
           "Book timestamp too old for simulation"
         ],
-        "sourceAgeSeconds": 5580.188,
+        "sourceAgeSeconds": 3188.868,
         "transport": {
-          "requestStartedAt": "2026-11-28T20:30:03.564Z",
-          "receivedAt": "2026-11-28T20:30:03.579Z",
-          "durationMs": 15,
-          "httpDate": "Sat, 28 Nov 2026 20:30:03 GMT",
-          "httpAge": "20",
+          "requestStartedAt": "2026-11-29T01:32:36.951Z",
+          "receivedAt": "2026-11-29T01:32:36.962Z",
+          "durationMs": 11,
+          "httpDate": "Sun, 29 Nov 2026 01:32:36 GMT",
+          "httpAge": "0",
           "cacheControl": "public, max-age=30"
         },
         "topNoAsks": []
@@ -350,71 +338,60 @@
       "status": "FEE_REVIEW_REQUIRED",
       "detail": null,
       "diagnostic": {
-        "evidenceEliminated": false,
-        "noAskLevels": 10,
-        "displayedNoContracts": 58,
-        "noPriceWithinCap": true,
-        "noPriceWithinCapAfterBuffer": true,
-        "sourceAgeOnlyBlocked": false,
-        "quoteSourceAgeSeconds": 51.075,
-        "quoteReceiptAgeSeconds": 0.001,
-        "bookReasons": [],
+        "evidenceEliminated": true,
+        "noAskLevels": 0,
+        "displayedNoContracts": 0,
+        "noPriceWithinCap": false,
+        "noPriceWithinCapAfterBuffer": false,
+        "sourceAgeOnlyBlocked": true,
+        "quoteSourceAgeSeconds": 685.009,
+        "quoteReceiptAgeSeconds": 0.268,
+        "bookReasons": [
+          "Book timestamp too old for simulation"
+        ],
         "ruleIssues": [],
         "weatherFresh": true,
         "availablePaperBudgetU": 100000000,
         "sourceAgeBlockedCapacityU": null
       },
       "evidence": {
-        "id": "35ef8c32ad47a21e731a3d9326efc628d41d1452e0914213f89861037b815f80",
-        "kind": "ASOS_SIX_HOUR",
-        "floorF": 68,
-        "issuedAt": null,
-        "observedAt": "2026-11-28T17:53:00.000Z",
-        "firstSeenAt": "2026-11-28T20:27:03.241Z",
-        "sourceUrl": "https://aviationweather.gov/api/data/metar?ids=KORD,KPWK,KIGQ,KLAX,KHHR&format=json&hours=3"
+        "id": "f2a929cc68961227653c9e21919c04f4890c21efaa92d658fa664795308d4594",
+        "kind": "CLI_PRELIMINARY",
+        "floorF": 74,
+        "issuedAt": "2026-11-29T01:26:00.000Z",
+        "observedAt": null,
+        "firstSeenAt": "2026-11-29T01:31:38.144Z",
+        "sourceUrl": "https://api.weather.gov/products/3ea825d0-9308-4c93-8124-b91fa9592340"
       },
       "weatherConflict": false,
       "book": {
-        "asOf": "2026-11-28T20:29:13.002Z",
-        "receivedAt": "2026-11-28T20:30:04.077Z",
-        "ageSeconds": 51.075,
-        "noAsk": 0.48,
+        "asOf": "2026-11-29T01:21:12.453Z",
+        "receivedAt": "2026-11-29T01:32:37.462Z",
+        "ageSeconds": 685.009,
+        "noAsk": null,
         "state": "MARKET_STATE_OPEN",
-        "valid": true,
-        "reasons": [],
-        "sourceAgeSeconds": 51.075,
+        "valid": false,
+        "reasons": [
+          "Book timestamp too old for simulation"
+        ],
+        "sourceAgeSeconds": 685.009,
         "transport": {
-          "requestStartedAt": "2026-11-28T20:30:04.063Z",
-          "receivedAt": "2026-11-28T20:30:04.077Z",
-          "durationMs": 14,
-          "httpDate": "Sat, 28 Nov 2026 20:30:04 GMT",
-          "httpAge": "14",
+          "requestStartedAt": "2026-11-29T01:32:37.452Z",
+          "receivedAt": "2026-11-29T01:32:37.462Z",
+          "durationMs": 10,
+          "httpDate": "Sun, 29 Nov 2026 01:32:37 GMT",
+          "httpAge": "18",
           "cacheControl": "public, max-age=30"
         },
-        "topNoAsks": [
-          {
-            "priceU": 480000,
-            "qty": 6
-          },
-          {
-            "priceU": 490000,
-            "qty": 1
-          },
-          {
-            "priceU": 690000,
-            "qty": 5
-          },
-          {
-            "priceU": 790000,
-            "qty": 5
-          },
-          {
-            "priceU": 880000,
-            "qty": 5
-          }
-        ]
+        "topNoAsks": []
       },
-      "signal": null,
+      "signal": {
+        "firstSeenAt": "2026-11-29T01:29:40.420Z",
+        "evidenceId": "5d7f8f4753359f6578136fca4ef40cdc3fd1c2fd6373cb62b8fa73f1f6ca44e9",
+        "rulesHash": "585a661038c54e8ea20783a0553163fc4fd055fc7eef38c3e1f2c70b6de37f97",
+        "firstBookAt": "2026-11-29T01:29:40.159Z",
+        "firstNoAsk": null
+      },
       "quoteCapacity": null
     },
     {
@@ -433,63 +410,60 @@
       "status": "FEE_REVIEW_REQUIRED",
       "detail": null,
       "diagnostic": {
-        "evidenceEliminated": false,
-        "noAskLevels": 3,
-        "displayedNoContracts": 226,
-        "noPriceWithinCap": true,
-        "noPriceWithinCapAfterBuffer": true,
-        "sourceAgeOnlyBlocked": false,
-        "quoteSourceAgeSeconds": 20.305,
-        "quoteReceiptAgeSeconds": 0,
-        "bookReasons": [],
+        "evidenceEliminated": true,
+        "noAskLevels": 0,
+        "displayedNoContracts": 0,
+        "noPriceWithinCap": false,
+        "noPriceWithinCapAfterBuffer": false,
+        "sourceAgeOnlyBlocked": true,
+        "quoteSourceAgeSeconds": 698.154,
+        "quoteReceiptAgeSeconds": 0.265,
+        "bookReasons": [
+          "Book timestamp too old for simulation"
+        ],
         "ruleIssues": [],
         "weatherFresh": true,
         "availablePaperBudgetU": 100000000,
         "sourceAgeBlockedCapacityU": null
       },
       "evidence": {
-        "id": "90b6debdf822728578db87fa69254c62e1db30156c1a2198921a5f0ec1f7a36b",
-        "kind": "ASOS_SIX_HOUR",
-        "floorF": 58,
-        "issuedAt": null,
-        "observedAt": "2026-11-28T17:56:00.000Z",
-        "firstSeenAt": "2026-11-28T20:27:03.241Z",
-        "sourceUrl": "https://aviationweather.gov/api/data/metar?ids=KSMO,KTOA,KSFO,KSQL,KOAK&format=json&hours=3"
+        "id": "95ac5efd99c509aabcc87b983eaff39c313f295377e07fad76ab042eb45b3f08",
+        "kind": "CLI_PRELIMINARY",
+        "floorF": 64,
+        "issuedAt": "2026-11-29T00:30:00.000Z",
+        "observedAt": null,
+        "firstSeenAt": "2026-11-29T01:29:38.754Z",
+        "sourceUrl": "https://api.weather.gov/products/25e74841-ba93-4c03-8241-12d54a0b1de5"
       },
       "weatherConflict": false,
       "book": {
-        "asOf": "2026-11-28T20:29:44.023Z",
-        "receivedAt": "2026-11-28T20:30:04.328Z",
-        "ageSeconds": 20.305,
-        "noAsk": 0.9,
+        "asOf": "2026-11-29T01:20:59.810Z",
+        "receivedAt": "2026-11-29T01:32:37.964Z",
+        "ageSeconds": 698.154,
+        "noAsk": null,
         "state": "MARKET_STATE_OPEN",
-        "valid": true,
-        "reasons": [],
-        "sourceAgeSeconds": 20.305,
+        "valid": false,
+        "reasons": [
+          "Book timestamp too old for simulation"
+        ],
+        "sourceAgeSeconds": 698.154,
         "transport": {
-          "requestStartedAt": "2026-11-28T20:30:04.313Z",
-          "receivedAt": "2026-11-28T20:30:04.328Z",
-          "durationMs": 15,
-          "httpDate": "Sat, 28 Nov 2026 20:30:04 GMT",
-          "httpAge": "16",
+          "requestStartedAt": "2026-11-29T01:32:37.953Z",
+          "receivedAt": "2026-11-29T01:32:37.964Z",
+          "durationMs": 11,
+          "httpDate": "Sun, 29 Nov 2026 01:32:37 GMT",
+          "httpAge": "25",
           "cacheControl": "public, max-age=30"
         },
-        "topNoAsks": [
-          {
-            "priceU": 900000,
-            "qty": 174
-          },
-          {
-            "priceU": 920000,
-            "qty": 50
-          },
-          {
-            "priceU": 990000,
-            "qty": 2
-          }
-        ]
+        "topNoAsks": []
       },
-      "signal": null,
+      "signal": {
+        "firstSeenAt": "2026-11-29T01:29:40.926Z",
+        "evidenceId": "95ac5efd99c509aabcc87b983eaff39c313f295377e07fad76ab042eb45b3f08",
+        "rulesHash": "c5dfb7a2a4b021636b4db4e2d9768cc353e0b7c1c213b958c1c2fe9e20158121",
+        "firstBookAt": "2026-11-29T01:29:40.660Z",
+        "firstNoAsk": null
+      },
       "quoteCapacity": null
     },
     {
@@ -514,7 +488,7 @@
         "noPriceWithinCap": false,
         "noPriceWithinCapAfterBuffer": false,
         "sourceAgeOnlyBlocked": false,
-        "quoteSourceAgeSeconds": 19.772,
+        "quoteSourceAgeSeconds": 74.338,
         "quoteReceiptAgeSeconds": 0,
         "bookReasons": [],
         "ruleIssues": [],
@@ -523,30 +497,30 @@
         "sourceAgeBlockedCapacityU": null
       },
       "evidence": {
-        "id": "61784447a82fe6b24ca94cd04077b01b0237a0d8f13010abec3ac747a909e6c6",
-        "kind": "ASOS_SIX_HOUR",
+        "id": "8e393558cddef32762e2283bb721c72c0197714313de00d7ac81f75efec40616",
+        "kind": "CLI_PRELIMINARY",
         "floorF": 51,
-        "issuedAt": null,
-        "observedAt": "2026-11-28T17:51:00.000Z",
-        "firstSeenAt": "2026-11-28T20:27:03.241Z",
-        "sourceUrl": "https://aviationweather.gov/api/data/metar?ids=KNYC,KLGA,KEWR,KTEB,KJRB&format=json&hours=3"
+        "issuedAt": "2026-11-28T21:32:00.000Z",
+        "observedAt": null,
+        "firstSeenAt": "2026-11-29T01:29:38.105Z",
+        "sourceUrl": "https://api.weather.gov/products/a466d385-9650-4e06-aab0-d6424dcc9eda"
       },
       "weatherConflict": false,
       "book": {
-        "asOf": "2026-11-28T20:29:44.805Z",
-        "receivedAt": "2026-11-28T20:30:04.577Z",
-        "ageSeconds": 19.772,
+        "asOf": "2026-11-29T01:31:24.127Z",
+        "receivedAt": "2026-11-29T01:32:38.465Z",
+        "ageSeconds": 74.338,
         "noAsk": null,
         "state": "MARKET_STATE_OPEN",
         "valid": true,
         "reasons": [],
-        "sourceAgeSeconds": 19.772,
+        "sourceAgeSeconds": 74.338,
         "transport": {
-          "requestStartedAt": "2026-11-28T20:30:04.562Z",
-          "receivedAt": "2026-11-28T20:30:04.577Z",
-          "durationMs": 15,
-          "httpDate": "Sat, 28 Nov 2026 20:30:04 GMT",
-          "httpAge": "16",
+          "requestStartedAt": "2026-11-29T01:32:38.455Z",
+          "receivedAt": "2026-11-29T01:32:38.465Z",
+          "durationMs": 10,
+          "httpDate": "Sun, 29 Nov 2026 01:32:38 GMT",
+          "httpAge": "22",
           "cacheControl": "public, max-age=30"
         },
         "topNoAsks": []
@@ -571,54 +545,70 @@
       "detail": null,
       "diagnostic": {
         "evidenceEliminated": false,
-        "noAskLevels": 2,
-        "displayedNoContracts": 2,
-        "noPriceWithinCap": false,
-        "noPriceWithinCapAfterBuffer": false,
-        "sourceAgeOnlyBlocked": false,
-        "quoteSourceAgeSeconds": 30.363,
-        "quoteReceiptAgeSeconds": 0.001,
-        "bookReasons": [],
+        "noAskLevels": 6,
+        "displayedNoContracts": 3233,
+        "noPriceWithinCap": true,
+        "noPriceWithinCapAfterBuffer": true,
+        "sourceAgeOnlyBlocked": true,
+        "quoteSourceAgeSeconds": 5720.957,
+        "quoteReceiptAgeSeconds": 0.002,
+        "bookReasons": [
+          "Book timestamp too old for simulation"
+        ],
         "ruleIssues": [],
         "weatherFresh": true,
         "availablePaperBudgetU": 100000000,
         "sourceAgeBlockedCapacityU": null
       },
       "evidence": {
-        "id": "0668799af215cd91f3ced2d5bfac7da2ab61585b287828dd489d9d1451509944",
-        "kind": "ASOS_SIX_HOUR",
+        "id": "1f208683c8b3e99d71fb2c015943df46b5dea82ac8c3d160f242bb0fd8760052",
+        "kind": "CLI_PRELIMINARY",
         "floorF": 73,
-        "issuedAt": null,
-        "observedAt": "2026-11-28T17:53:00.000Z",
-        "firstSeenAt": "2026-11-28T20:27:03.241Z",
-        "sourceUrl": "https://aviationweather.gov/api/data/metar?ids=KMIA,KOPF,KTMB,KFLL,KMDW&format=json&hours=3"
+        "issuedAt": "2026-11-28T21:20:00.000Z",
+        "observedAt": null,
+        "firstSeenAt": "2026-11-29T01:29:38.308Z",
+        "sourceUrl": "https://api.weather.gov/products/25725d6f-518e-4032-bec3-aa8204f1762e"
       },
       "weatherConflict": false,
       "book": {
-        "asOf": "2026-11-28T20:29:34.466Z",
-        "receivedAt": "2026-11-28T20:30:04.829Z",
-        "ageSeconds": 30.363,
-        "noAsk": 0.98,
+        "asOf": "2026-11-28T23:57:17.761Z",
+        "receivedAt": "2026-11-29T01:32:38.718Z",
+        "ageSeconds": 5720.957,
+        "noAsk": 0.01,
         "state": "MARKET_STATE_OPEN",
-        "valid": true,
-        "reasons": [],
-        "sourceAgeSeconds": 30.363,
+        "valid": false,
+        "reasons": [
+          "Book timestamp too old for simulation"
+        ],
+        "sourceAgeSeconds": 5720.957,
         "transport": {
-          "requestStartedAt": "2026-11-28T20:30:04.813Z",
-          "receivedAt": "2026-11-28T20:30:04.829Z",
-          "durationMs": 16,
-          "httpDate": "Sat, 28 Nov 2026 20:30:04 GMT",
-          "httpAge": "26",
+          "requestStartedAt": "2026-11-29T01:32:38.706Z",
+          "receivedAt": "2026-11-29T01:32:38.718Z",
+          "durationMs": 12,
+          "httpDate": "Sun, 29 Nov 2026 01:32:38 GMT",
+          "httpAge": "16",
           "cacheControl": "public, max-age=30"
         },
         "topNoAsks": [
           {
-            "priceU": 980000,
-            "qty": 1
+            "priceU": 10000,
+            "qty": 3175
           },
           {
-            "priceU": 990000,
-            "qty": 1
+            "priceU": 100000,
+            "qty": 6
+          },
+          {
+            "priceU": 530000,
+            "qty": 36
+          },
+          {
+            "priceU": 960000,
+            "qty": 5
+          },
+          {
+            "priceU": 970000,
+            "qty": 10
           }
         ]
       },
@@ -641,14 +631,14 @@
       "status": "FEE_REVIEW_REQUIRED",
       "detail": null,
       "diagnostic": {
-        "evidenceEliminated": false,
+        "evidenceEliminated": true,
         "noAskLevels": 0,
         "displayedNoContracts": 0,
         "noPriceWithinCap": false,
         "noPriceWithinCapAfterBuffer": false,
         "sourceAgeOnlyBlocked": true,
-        "quoteSourceAgeSeconds": 1942.043,
-        "quoteReceiptAgeSeconds": 0,
+        "quoteSourceAgeSeconds": 686.507,
+        "quoteReceiptAgeSeconds": 0.265,
         "bookReasons": [
           "Book timestamp too old for simulation"
         ],
@@ -658,37 +648,43 @@
         "sourceAgeBlockedCapacityU": null
       },
       "evidence": {
-        "id": "f113228345a7989e0cd5c3a587fb4d895b984512405005435b30c512d92f9ef8",
-        "kind": "ASOS_SIX_HOUR",
-        "floorF": 52,
-        "issuedAt": null,
-        "observedAt": "2026-11-28T17:53:00.000Z",
-        "firstSeenAt": "2026-11-28T20:27:03.241Z",
-        "sourceUrl": "https://aviationweather.gov/api/data/metar?ids=KMIA,KOPF,KTMB,KFLL,KMDW&format=json&hours=3"
+        "id": "f7287527471a202eb31dd7ac61ecf15738d1df0e6d9f5ee33be4e3d974296aac",
+        "kind": "CLI_PRELIMINARY",
+        "floorF": 55,
+        "issuedAt": "2026-11-28T22:33:00.000Z",
+        "observedAt": null,
+        "firstSeenAt": "2026-11-29T01:29:38.616Z",
+        "sourceUrl": "https://api.weather.gov/products/5288c4f1-ce9b-4368-ba7e-c192b28c00ff"
       },
       "weatherConflict": false,
       "book": {
-        "asOf": "2026-11-28T19:57:43.047Z",
-        "receivedAt": "2026-11-28T20:30:05.090Z",
-        "ageSeconds": 1942.043,
+        "asOf": "2026-11-29T01:21:12.459Z",
+        "receivedAt": "2026-11-29T01:32:38.966Z",
+        "ageSeconds": 686.507,
         "noAsk": null,
         "state": "MARKET_STATE_OPEN",
         "valid": false,
         "reasons": [
           "Book timestamp too old for simulation"
         ],
-        "sourceAgeSeconds": 1942.043,
+        "sourceAgeSeconds": 686.507,
         "transport": {
-          "requestStartedAt": "2026-11-28T20:30:05.062Z",
-          "receivedAt": "2026-11-28T20:30:05.090Z",
-          "durationMs": 28,
-          "httpDate": "Sat, 28 Nov 2026 20:30:05 GMT",
-          "httpAge": "6",
+          "requestStartedAt": "2026-11-29T01:32:38.956Z",
+          "receivedAt": "2026-11-29T01:32:38.966Z",
+          "durationMs": 10,
+          "httpDate": "Sun, 29 Nov 2026 01:32:38 GMT",
+          "httpAge": "19",
           "cacheControl": "public, max-age=30"
         },
         "topNoAsks": []
       },
-      "signal": null,
+      "signal": {
+        "firstSeenAt": "2026-11-29T01:29:41.928Z",
+        "evidenceId": "f7287527471a202eb31dd7ac61ecf15738d1df0e6d9f5ee33be4e3d974296aac",
+        "rulesHash": "73f25eeecdb0d08c498622a2b4e12a4307036a21a140cd47108dfbe8370574fd",
+        "firstBookAt": "2026-11-29T01:29:41.659Z",
+        "firstNoAsk": null
+      },
       "quoteCapacity": null
     },
     {
@@ -708,13 +704,13 @@
       "detail": null,
       "diagnostic": {
         "evidenceEliminated": false,
-        "noAskLevels": 0,
-        "displayedNoContracts": 0,
-        "noPriceWithinCap": false,
-        "noPriceWithinCapAfterBuffer": false,
+        "noAskLevels": 6,
+        "displayedNoContracts": 60848,
+        "noPriceWithinCap": true,
+        "noPriceWithinCapAfterBuffer": true,
         "sourceAgeOnlyBlocked": true,
-        "quoteSourceAgeSeconds": 213.076,
-        "quoteReceiptAgeSeconds": 0.001,
+        "quoteSourceAgeSeconds": 233.935,
+        "quoteReceiptAgeSeconds": 0,
         "bookReasons": [
           "Book timestamp too old for simulation"
         ],
@@ -724,35 +720,56 @@
         "sourceAgeBlockedCapacityU": null
       },
       "evidence": {
-        "id": "35ef8c32ad47a21e731a3d9326efc628d41d1452e0914213f89861037b815f80",
-        "kind": "ASOS_SIX_HOUR",
-        "floorF": 68,
-        "issuedAt": null,
-        "observedAt": "2026-11-28T17:53:00.000Z",
-        "firstSeenAt": "2026-11-28T20:27:03.241Z",
-        "sourceUrl": "https://aviationweather.gov/api/data/metar?ids=KORD,KPWK,KIGQ,KLAX,KHHR&format=json&hours=3"
+        "id": "f2a929cc68961227653c9e21919c04f4890c21efaa92d658fa664795308d4594",
+        "kind": "CLI_PRELIMINARY",
+        "floorF": 74,
+        "issuedAt": "2026-11-29T01:26:00.000Z",
+        "observedAt": null,
+        "firstSeenAt": "2026-11-29T01:31:38.144Z",
+        "sourceUrl": "https://api.weather.gov/products/3ea825d0-9308-4c93-8124-b91fa9592340"
       },
       "weatherConflict": false,
       "book": {
-        "asOf": "2026-11-28T20:26:32.252Z",
-        "receivedAt": "2026-11-28T20:30:05.328Z",
-        "ageSeconds": 213.076,
-        "noAsk": null,
+        "asOf": "2026-11-29T01:28:45.532Z",
+        "receivedAt": "2026-11-29T01:32:39.467Z",
+        "ageSeconds": 233.935,
+        "noAsk": 0.01,
         "state": "MARKET_STATE_OPEN",
         "valid": false,
         "reasons": [
           "Book timestamp too old for simulation"
         ],
-        "sourceAgeSeconds": 213.076,
+        "sourceAgeSeconds": 233.935,
         "transport": {
-          "requestStartedAt": "2026-11-28T20:30:05.313Z",
-          "receivedAt": "2026-11-28T20:30:05.328Z",
-          "durationMs": 15,
-          "httpDate": "Sat, 28 Nov 2026 20:30:05 GMT",
-          "httpAge": "15",
+          "requestStartedAt": "2026-11-29T01:32:39.456Z",
+          "receivedAt": "2026-11-29T01:32:39.467Z",
+          "durationMs": 11,
+          "httpDate": "Sun, 29 Nov 2026 01:32:39 GMT",
+          "httpAge": "26",
           "cacheControl": "public, max-age=30"
         },
-        "topNoAsks": []
+        "topNoAsks": [
+          {
+            "priceU": 10000,
+            "qty": 60799
+          },
+          {
+            "priceU": 770000,
+            "qty": 2
+          },
+          {
+            "priceU": 780000,
+            "qty": 22
+          },
+          {
+            "priceU": 900000,
+            "qty": 10
+          },
+          {
+            "priceU": 960000,
+            "qty": 5
+          }
+        ]
       },
       "signal": null,
       "quoteCapacity": null
@@ -774,66 +791,70 @@
       "detail": null,
       "diagnostic": {
         "evidenceEliminated": false,
-        "noAskLevels": 21,
-        "displayedNoContracts": 5804,
+        "noAskLevels": 12,
+        "displayedNoContracts": 2138,
         "noPriceWithinCap": true,
         "noPriceWithinCapAfterBuffer": true,
-        "sourceAgeOnlyBlocked": false,
-        "quoteSourceAgeSeconds": 19.771,
+        "sourceAgeOnlyBlocked": true,
+        "quoteSourceAgeSeconds": 145.181,
         "quoteReceiptAgeSeconds": 0.001,
-        "bookReasons": [],
+        "bookReasons": [
+          "Book timestamp too old for simulation"
+        ],
         "ruleIssues": [],
         "weatherFresh": true,
         "availablePaperBudgetU": 100000000,
         "sourceAgeBlockedCapacityU": null
       },
       "evidence": {
-        "id": "90b6debdf822728578db87fa69254c62e1db30156c1a2198921a5f0ec1f7a36b",
-        "kind": "ASOS_SIX_HOUR",
-        "floorF": 58,
-        "issuedAt": null,
-        "observedAt": "2026-11-28T17:56:00.000Z",
-        "firstSeenAt": "2026-11-28T20:27:03.241Z",
-        "sourceUrl": "https://aviationweather.gov/api/data/metar?ids=KSMO,KTOA,KSFO,KSQL,KOAK&format=json&hours=3"
+        "id": "95ac5efd99c509aabcc87b983eaff39c313f295377e07fad76ab042eb45b3f08",
+        "kind": "CLI_PRELIMINARY",
+        "floorF": 64,
+        "issuedAt": "2026-11-29T00:30:00.000Z",
+        "observedAt": null,
+        "firstSeenAt": "2026-11-29T01:29:38.754Z",
+        "sourceUrl": "https://api.weather.gov/products/25e74841-ba93-4c03-8241-12d54a0b1de5"
       },
       "weatherConflict": false,
       "book": {
-        "asOf": "2026-11-28T20:29:45.806Z",
-        "receivedAt": "2026-11-28T20:30:05.577Z",
-        "ageSeconds": 19.771,
-        "noAsk": 0.41,
+        "asOf": "2026-11-29T01:30:14.535Z",
+        "receivedAt": "2026-11-29T01:32:39.716Z",
+        "ageSeconds": 145.181,
+        "noAsk": 0.02,
         "state": "MARKET_STATE_OPEN",
-        "valid": true,
-        "reasons": [],
-        "sourceAgeSeconds": 19.771,
+        "valid": false,
+        "reasons": [
+          "Book timestamp too old for simulation"
+        ],
+        "sourceAgeSeconds": 145.181,
         "transport": {
-          "requestStartedAt": "2026-11-28T20:30:05.564Z",
-          "receivedAt": "2026-11-28T20:30:05.577Z",
-          "durationMs": 13,
-          "httpDate": "Sat, 28 Nov 2026 20:30:05 GMT",
-          "httpAge": "16",
+          "requestStartedAt": "2026-11-29T01:32:39.707Z",
+          "receivedAt": "2026-11-29T01:32:39.716Z",
+          "durationMs": 9,
+          "httpDate": "Sun, 29 Nov 2026 01:32:39 GMT",
+          "httpAge": "26",
           "cacheControl": "public, max-age=30"
         },
         "topNoAsks": [
           {
-            "priceU": 410000,
-            "qty": 3
-          },
-          {
-            "priceU": 430000,
+            "priceU": 20000,
             "qty": 14
           },
           {
-            "priceU": 460000,
-            "qty": 10
+            "priceU": 30000,
+            "qty": 2051
           },
           {
-            "priceU": 470000,
+            "priceU": 40000,
             "qty": 14
           },
           {
-            "priceU": 480000,
-            "qty": 50
+            "priceU": 80000,
+            "qty": 4
+          },
+          {
+            "priceU": 800000,
+            "qty": 14
           }
         ]
       },
@@ -861,40 +882,44 @@
         "displayedNoContracts": 0,
         "noPriceWithinCap": false,
         "noPriceWithinCapAfterBuffer": false,
-        "sourceAgeOnlyBlocked": false,
-        "quoteSourceAgeSeconds": 12.984,
+        "sourceAgeOnlyBlocked": true,
+        "quoteSourceAgeSeconds": 169.739,
         "quoteReceiptAgeSeconds": 0.001,
-        "bookReasons": [],
+        "bookReasons": [
+          "Book timestamp too old for simulation"
+        ],
         "ruleIssues": [],
         "weatherFresh": true,
         "availablePaperBudgetU": 100000000,
         "sourceAgeBlockedCapacityU": null
       },
       "evidence": {
-        "id": "61784447a82fe6b24ca94cd04077b01b0237a0d8f13010abec3ac747a909e6c6",
-        "kind": "ASOS_SIX_HOUR",
+        "id": "8e393558cddef32762e2283bb721c72c0197714313de00d7ac81f75efec40616",
+        "kind": "CLI_PRELIMINARY",
         "floorF": 51,
-        "issuedAt": null,
-        "observedAt": "2026-11-28T17:51:00.000Z",
-        "firstSeenAt": "2026-11-28T20:27:03.241Z",
-        "sourceUrl": "https://aviationweather.gov/api/data/metar?ids=KNYC,KLGA,KEWR,KTEB,KJRB&format=json&hours=3"
+        "issuedAt": "2026-11-28T21:32:00.000Z",
+        "observedAt": null,
+        "firstSeenAt": "2026-11-29T01:29:38.105Z",
+        "sourceUrl": "https://api.weather.gov/products/a466d385-9650-4e06-aab0-d6424dcc9eda"
       },
       "weatherConflict": false,
       "book": {
-        "asOf": "2026-11-28T20:29:52.844Z",
-        "receivedAt": "2026-11-28T20:30:05.828Z",
-        "ageSeconds": 12.984,
+        "asOf": "2026-11-29T01:29:50.227Z",
+        "receivedAt": "2026-11-29T01:32:39.966Z",
+        "ageSeconds": 169.739,
         "noAsk": null,
         "state": "MARKET_STATE_OPEN",
-        "valid": true,
-        "reasons": [],
-        "sourceAgeSeconds": 12.984,
+        "valid": false,
+        "reasons": [
+          "Book timestamp too old for simulation"
+        ],
+        "sourceAgeSeconds": 169.739,
         "transport": {
-          "requestStartedAt": "2026-11-28T20:30:05.814Z",
-          "receivedAt": "2026-11-28T20:30:05.828Z",
-          "durationMs": 14,
-          "httpDate": "Sat, 28 Nov 2026 20:30:05 GMT",
-          "httpAge": "6",
+          "requestStartedAt": "2026-11-29T01:32:39.957Z",
+          "receivedAt": "2026-11-29T01:32:39.966Z",
+          "durationMs": 9,
+          "httpDate": "Sun, 29 Nov 2026 01:32:39 GMT",
+          "httpAge": "7",
           "cacheControl": "public, max-age=30"
         },
         "topNoAsks": []
@@ -919,68 +944,51 @@
       "detail": null,
       "diagnostic": {
         "evidenceEliminated": false,
-        "noAskLevels": 6,
-        "displayedNoContracts": 34,
-        "noPriceWithinCap": true,
-        "noPriceWithinCapAfterBuffer": true,
-        "sourceAgeOnlyBlocked": false,
-        "quoteSourceAgeSeconds": 21.063,
+        "noAskLevels": 0,
+        "displayedNoContracts": 0,
+        "noPriceWithinCap": false,
+        "noPriceWithinCapAfterBuffer": false,
+        "sourceAgeOnlyBlocked": true,
+        "quoteSourceAgeSeconds": 727.663,
         "quoteReceiptAgeSeconds": 0.001,
-        "bookReasons": [],
+        "bookReasons": [
+          "Book timestamp too old for simulation"
+        ],
         "ruleIssues": [],
         "weatherFresh": true,
         "availablePaperBudgetU": 100000000,
         "sourceAgeBlockedCapacityU": null
       },
       "evidence": {
-        "id": "0668799af215cd91f3ced2d5bfac7da2ab61585b287828dd489d9d1451509944",
-        "kind": "ASOS_SIX_HOUR",
+        "id": "1f208683c8b3e99d71fb2c015943df46b5dea82ac8c3d160f242bb0fd8760052",
+        "kind": "CLI_PRELIMINARY",
         "floorF": 73,
-        "issuedAt": null,
-        "observedAt": "2026-11-28T17:53:00.000Z",
-        "firstSeenAt": "2026-11-28T20:27:03.241Z",
-        "sourceUrl": "https://aviationweather.gov/api/data/metar?ids=KMIA,KOPF,KTMB,KFLL,KMDW&format=json&hours=3"
+        "issuedAt": "2026-11-28T21:20:00.000Z",
+        "observedAt": null,
+        "firstSeenAt": "2026-11-29T01:29:38.308Z",
+        "sourceUrl": "https://api.weather.gov/products/25725d6f-518e-4032-bec3-aa8204f1762e"
       },
       "weatherConflict": false,
       "book": {
-        "asOf": "2026-11-28T20:29:45.036Z",
-        "receivedAt": "2026-11-28T20:30:06.099Z",
-        "ageSeconds": 21.063,
-        "noAsk": 0.53,
+        "asOf": "2026-11-29T01:20:32.554Z",
+        "receivedAt": "2026-11-29T01:32:40.217Z",
+        "ageSeconds": 727.663,
+        "noAsk": null,
         "state": "MARKET_STATE_OPEN",
-        "valid": true,
-        "reasons": [],
-        "sourceAgeSeconds": 21.063,
+        "valid": false,
+        "reasons": [
+          "Book timestamp too old for simulation"
+        ],
+        "sourceAgeSeconds": 727.663,
         "transport": {
-          "requestStartedAt": "2026-11-28T20:30:06.064Z",
-          "receivedAt": "2026-11-28T20:30:06.099Z",
-          "durationMs": 35,
-          "httpDate": "Sat, 28 Nov 2026 20:30:06 GMT",
-          "httpAge": "13",
+          "requestStartedAt": "2026-11-29T01:32:40.207Z",
+          "receivedAt": "2026-11-29T01:32:40.217Z",
+          "durationMs": 10,
+          "httpDate": "Sun, 29 Nov 2026 01:32:40 GMT",
+          "httpAge": "19",
           "cacheControl": "public, max-age=30"
         },
-        "topNoAsks": [
-          {
-            "priceU": 530000,
-            "qty": 9
-          },
-          {
-            "priceU": 880000,
-            "qty": 5
-          },
-          {
-            "priceU": 920000,
-            "qty": 5
-          },
-          {
-            "priceU": 950000,
-            "qty": 5
-          },
-          {
-            "priceU": 970000,
-            "qty": 5
-          }
-        ]
+        "topNoAsks": []
       },
       "signal": null,
       "quoteCapacity": null
@@ -1001,14 +1009,14 @@
       "status": "FEE_REVIEW_REQUIRED",
       "detail": null,
       "diagnostic": {
-        "evidenceEliminated": false,
+        "evidenceEliminated": true,
         "noAskLevels": 0,
         "displayedNoContracts": 0,
         "noPriceWithinCap": false,
         "noPriceWithinCapAfterBuffer": false,
         "sourceAgeOnlyBlocked": true,
-        "quoteSourceAgeSeconds": 1139.532,
-        "quoteReceiptAgeSeconds": 0,
+        "quoteSourceAgeSeconds": 718.009,
+        "quoteReceiptAgeSeconds": 0.262,
         "bookReasons": [
           "Book timestamp too old for simulation"
         ],
@@ -1018,37 +1026,43 @@
         "sourceAgeBlockedCapacityU": null
       },
       "evidence": {
-        "id": "f113228345a7989e0cd5c3a587fb4d895b984512405005435b30c512d92f9ef8",
-        "kind": "ASOS_SIX_HOUR",
-        "floorF": 52,
-        "issuedAt": null,
-        "observedAt": "2026-11-28T17:53:00.000Z",
-        "firstSeenAt": "2026-11-28T20:27:03.241Z",
-        "sourceUrl": "https://aviationweather.gov/api/data/metar?ids=KMIA,KOPF,KTMB,KFLL,KMDW&format=json&hours=3"
+        "id": "f7287527471a202eb31dd7ac61ecf15738d1df0e6d9f5ee33be4e3d974296aac",
+        "kind": "CLI_PRELIMINARY",
+        "floorF": 55,
+        "issuedAt": "2026-11-28T22:33:00.000Z",
+        "observedAt": null,
+        "firstSeenAt": "2026-11-29T01:29:38.616Z",
+        "sourceUrl": "https://api.weather.gov/products/5288c4f1-ce9b-4368-ba7e-c192b28c00ff"
       },
       "weatherConflict": false,
       "book": {
-        "asOf": "2026-11-28T20:11:06.799Z",
-        "receivedAt": "2026-11-28T20:30:06.331Z",
-        "ageSeconds": 1139.532,
+        "asOf": "2026-11-29T01:20:42.457Z",
+        "receivedAt": "2026-11-29T01:32:40.466Z",
+        "ageSeconds": 718.009,
         "noAsk": null,
         "state": "MARKET_STATE_OPEN",
         "valid": false,
         "reasons": [
           "Book timestamp too old for simulation"
         ],
-        "sourceAgeSeconds": 1139.532,
+        "sourceAgeSeconds": 718.009,
         "transport": {
-          "requestStartedAt": "2026-11-28T20:30:06.314Z",
-          "receivedAt": "2026-11-28T20:30:06.331Z",
-          "durationMs": 17,
-          "httpDate": "Sat, 28 Nov 2026 20:30:06 GMT",
-          "httpAge": "7",
+          "requestStartedAt": "2026-11-29T01:32:40.456Z",
+          "receivedAt": "2026-11-29T01:32:40.466Z",
+          "durationMs": 10,
+          "httpDate": "Sun, 29 Nov 2026 01:32:40 GMT",
+          "httpAge": "24",
           "cacheControl": "public, max-age=30"
         },
         "topNoAsks": []
       },
-      "signal": null,
+      "signal": {
+        "firstSeenAt": "2026-11-29T01:29:43.425Z",
+        "evidenceId": "f7287527471a202eb31dd7ac61ecf15738d1df0e6d9f5ee33be4e3d974296aac",
+        "rulesHash": "f2660c06aba3abc7fc261c933a7613b1948c6ae51dd5877d219ef0c3a3fd3e5c",
+        "firstBookAt": "2026-11-29T01:29:43.164Z",
+        "firstNoAsk": null
+      },
       "quoteCapacity": null
     },
     {
@@ -1068,52 +1082,51 @@
       "detail": null,
       "diagnostic": {
         "evidenceEliminated": false,
-        "noAskLevels": 1,
-        "displayedNoContracts": 9,
+        "noAskLevels": 0,
+        "displayedNoContracts": 0,
         "noPriceWithinCap": false,
         "noPriceWithinCapAfterBuffer": false,
-        "sourceAgeOnlyBlocked": false,
-        "quoteSourceAgeSeconds": 37.578,
-        "quoteReceiptAgeSeconds": 0,
-        "bookReasons": [],
+        "sourceAgeOnlyBlocked": true,
+        "quoteSourceAgeSeconds": 296.621,
+        "quoteReceiptAgeSeconds": 0.001,
+        "bookReasons": [
+          "Book timestamp too old for simulation"
+        ],
         "ruleIssues": [],
         "weatherFresh": true,
         "availablePaperBudgetU": 100000000,
         "sourceAgeBlockedCapacityU": null
       },
       "evidence": {
-        "id": "35ef8c32ad47a21e731a3d9326efc628d41d1452e0914213f89861037b815f80",
-        "kind": "ASOS_SIX_HOUR",
-        "floorF": 68,
-        "issuedAt": null,
-        "observedAt": "2026-11-28T17:53:00.000Z",
-        "firstSeenAt": "2026-11-28T20:27:03.241Z",
-        "sourceUrl": "https://aviationweather.gov/api/data/metar?ids=KORD,KPWK,KIGQ,KLAX,KHHR&format=json&hours=3"
+        "id": "f2a929cc68961227653c9e21919c04f4890c21efaa92d658fa664795308d4594",
+        "kind": "CLI_PRELIMINARY",
+        "floorF": 74,
+        "issuedAt": "2026-11-29T01:26:00.000Z",
+        "observedAt": null,
+        "firstSeenAt": "2026-11-29T01:31:38.144Z",
+        "sourceUrl": "https://api.weather.gov/products/3ea825d0-9308-4c93-8124-b91fa9592340"
       },
       "weatherConflict": false,
       "book": {
-        "asOf": "2026-11-28T20:29:29.001Z",
-        "receivedAt": "2026-11-28T20:30:06.579Z",
-        "ageSeconds": 37.578,
-        "noAsk": 0.99,
+        "asOf": "2026-11-29T01:27:44.346Z",
+        "receivedAt": "2026-11-29T01:32:40.967Z",
+        "ageSeconds": 296.621,
+        "noAsk": null,
         "state": "MARKET_STATE_OPEN",
-        "valid": true,
-        "reasons": [],
-        "sourceAgeSeconds": 37.578,
+        "valid": false,
+        "reasons": [
+          "Book timestamp too old for simulation"
+        ],
+        "sourceAgeSeconds": 296.621,
         "transport": {
-          "requestStartedAt": "2026-11-28T20:30:06.565Z",
-          "receivedAt": "2026-11-28T20:30:06.579Z",
-          "durationMs": 14,
-          "httpDate": "Sat, 28 Nov 2026 20:30:06 GMT",
-          "httpAge": "8",
+          "requestStartedAt": "2026-11-29T01:32:40.958Z",
+          "receivedAt": "2026-11-29T01:32:40.967Z",
+          "durationMs": 9,
+          "httpDate": "Sun, 29 Nov 2026 01:32:40 GMT",
+          "httpAge": "28",
           "cacheControl": "public, max-age=30"
         },
-        "topNoAsks": [
-          {
-            "priceU": 990000,
-            "qty": 9
-          }
-        ]
+        "topNoAsks": []
       },
       "signal": null,
       "quoteCapacity": null
@@ -1135,13 +1148,13 @@
       "detail": null,
       "diagnostic": {
         "evidenceEliminated": false,
-        "noAskLevels": 10,
-        "displayedNoContracts": 1096,
-        "noPriceWithinCap": true,
-        "noPriceWithinCapAfterBuffer": true,
+        "noAskLevels": 1,
+        "displayedNoContracts": 46,
+        "noPriceWithinCap": false,
+        "noPriceWithinCapAfterBuffer": false,
         "sourceAgeOnlyBlocked": false,
-        "quoteSourceAgeSeconds": 20.368,
-        "quoteReceiptAgeSeconds": 0,
+        "quoteSourceAgeSeconds": 77.088,
+        "quoteReceiptAgeSeconds": 0.001,
         "bookReasons": [],
         "ruleIssues": [],
         "weatherFresh": true,
@@ -1149,52 +1162,36 @@
         "sourceAgeBlockedCapacityU": null
       },
       "evidence": {
-        "id": "90b6debdf822728578db87fa69254c62e1db30156c1a2198921a5f0ec1f7a36b",
-        "kind": "ASOS_SIX_HOUR",
-        "floorF": 58,
-        "issuedAt": null,
-        "observedAt": "2026-11-28T17:56:00.000Z",
-        "firstSeenAt": "2026-11-28T20:27:03.241Z",
-        "sourceUrl": "https://aviationweather.gov/api/data/metar?ids=KSMO,KTOA,KSFO,KSQL,KOAK&format=json&hours=3"
+        "id": "95ac5efd99c509aabcc87b983eaff39c313f295377e07fad76ab042eb45b3f08",
+        "kind": "CLI_PRELIMINARY",
+        "floorF": 64,
+        "issuedAt": "2026-11-29T00:30:00.000Z",
+        "observedAt": null,
+        "firstSeenAt": "2026-11-29T01:29:38.754Z",
+        "sourceUrl": "https://api.weather.gov/products/25e74841-ba93-4c03-8241-12d54a0b1de5"
       },
       "weatherConflict": false,
       "book": {
-        "asOf": "2026-11-28T20:29:46.463Z",
-        "receivedAt": "2026-11-28T20:30:06.831Z",
-        "ageSeconds": 20.368,
-        "noAsk": 0.87,
+        "asOf": "2026-11-29T01:31:24.130Z",
+        "receivedAt": "2026-11-29T01:32:41.218Z",
+        "ageSeconds": 77.088,
+        "noAsk": 0.99,
         "state": "MARKET_STATE_OPEN",
         "valid": true,
         "reasons": [],
-        "sourceAgeSeconds": 20.368,
+        "sourceAgeSeconds": 77.088,
         "transport": {
-          "requestStartedAt": "2026-11-28T20:30:06.816Z",
-          "receivedAt": "2026-11-28T20:30:06.831Z",
-          "durationMs": 15,
-          "httpDate": "Sat, 28 Nov 2026 20:30:06 GMT",
-          "httpAge": "10",
+          "requestStartedAt": "2026-11-29T01:32:41.207Z",
+          "receivedAt": "2026-11-29T01:32:41.218Z",
+          "durationMs": 11,
+          "httpDate": "Sun, 29 Nov 2026 01:32:41 GMT",
+          "httpAge": "26",
           "cacheControl": "public, max-age=30"
         },
         "topNoAsks": [
           {
-            "priceU": 870000,
-            "qty": 1
-          },
-          {
-            "priceU": 880000,
-            "qty": 75
-          },
-          {
-            "priceU": 890000,
-            "qty": 699
-          },
-          {
-            "priceU": 900000,
-            "qty": 58
-          },
-          {
-            "priceU": 920000,
-            "qty": 100
+            "priceU": 990000,
+            "qty": 46
           }
         ]
       },
@@ -1222,40 +1219,44 @@
         "displayedNoContracts": 0,
         "noPriceWithinCap": false,
         "noPriceWithinCapAfterBuffer": false,
-        "sourceAgeOnlyBlocked": false,
-        "quoteSourceAgeSeconds": 14.235,
-        "quoteReceiptAgeSeconds": 0.001,
-        "bookReasons": [],
+        "sourceAgeOnlyBlocked": true,
+        "quoteSourceAgeSeconds": 171.244,
+        "quoteReceiptAgeSeconds": 0,
+        "bookReasons": [
+          "Book timestamp too old for simulation"
+        ],
         "ruleIssues": [],
         "weatherFresh": true,
         "availablePaperBudgetU": 100000000,
         "sourceAgeBlockedCapacityU": null
       },
       "evidence": {
-        "id": "61784447a82fe6b24ca94cd04077b01b0237a0d8f13010abec3ac747a909e6c6",
-        "kind": "ASOS_SIX_HOUR",
+        "id": "8e393558cddef32762e2283bb721c72c0197714313de00d7ac81f75efec40616",
+        "kind": "CLI_PRELIMINARY",
         "floorF": 51,
-        "issuedAt": null,
-        "observedAt": "2026-11-28T17:51:00.000Z",
-        "firstSeenAt": "2026-11-28T20:27:03.241Z",
-        "sourceUrl": "https://aviationweather.gov/api/data/metar?ids=KNYC,KLGA,KEWR,KTEB,KJRB&format=json&hours=3"
+        "issuedAt": "2026-11-28T21:32:00.000Z",
+        "observedAt": null,
+        "firstSeenAt": "2026-11-29T01:29:38.105Z",
+        "sourceUrl": "https://api.weather.gov/products/a466d385-9650-4e06-aab0-d6424dcc9eda"
       },
       "weatherConflict": false,
       "book": {
-        "asOf": "2026-11-28T20:29:52.844Z",
-        "receivedAt": "2026-11-28T20:30:07.079Z",
-        "ageSeconds": 14.235,
+        "asOf": "2026-11-29T01:29:50.222Z",
+        "receivedAt": "2026-11-29T01:32:41.466Z",
+        "ageSeconds": 171.244,
         "noAsk": null,
         "state": "MARKET_STATE_OPEN",
-        "valid": true,
-        "reasons": [],
-        "sourceAgeSeconds": 14.235,
+        "valid": false,
+        "reasons": [
+          "Book timestamp too old for simulation"
+        ],
+        "sourceAgeSeconds": 171.244,
         "transport": {
-          "requestStartedAt": "2026-11-28T20:30:07.066Z",
-          "receivedAt": "2026-11-28T20:30:07.079Z",
-          "durationMs": 13,
-          "httpDate": "Sat, 28 Nov 2026 20:30:07 GMT",
-          "httpAge": "9",
+          "requestStartedAt": "2026-11-29T01:32:41.456Z",
+          "receivedAt": "2026-11-29T01:32:41.466Z",
+          "durationMs": 10,
+          "httpDate": "Sun, 29 Nov 2026 01:32:41 GMT",
+          "httpAge": "28",
           "cacheControl": "public, max-age=30"
         },
         "topNoAsks": []
@@ -1284,40 +1285,44 @@
         "displayedNoContracts": 0,
         "noPriceWithinCap": false,
         "noPriceWithinCapAfterBuffer": false,
-        "sourceAgeOnlyBlocked": false,
-        "quoteSourceAgeSeconds": 34.328,
-        "quoteReceiptAgeSeconds": 0.001,
-        "bookReasons": [],
+        "sourceAgeOnlyBlocked": true,
+        "quoteSourceAgeSeconds": 729.158,
+        "quoteReceiptAgeSeconds": 0,
+        "bookReasons": [
+          "Book timestamp too old for simulation"
+        ],
         "ruleIssues": [],
         "weatherFresh": true,
         "availablePaperBudgetU": 100000000,
         "sourceAgeBlockedCapacityU": null
       },
       "evidence": {
-        "id": "0668799af215cd91f3ced2d5bfac7da2ab61585b287828dd489d9d1451509944",
-        "kind": "ASOS_SIX_HOUR",
+        "id": "1f208683c8b3e99d71fb2c015943df46b5dea82ac8c3d160f242bb0fd8760052",
+        "kind": "CLI_PRELIMINARY",
         "floorF": 73,
-        "issuedAt": null,
-        "observedAt": "2026-11-28T17:53:00.000Z",
-        "firstSeenAt": "2026-11-28T20:27:03.241Z",
-        "sourceUrl": "https://aviationweather.gov/api/data/metar?ids=KMIA,KOPF,KTMB,KFLL,KMDW&format=json&hours=3"
+        "issuedAt": "2026-11-28T21:20:00.000Z",
+        "observedAt": null,
+        "firstSeenAt": "2026-11-29T01:29:38.308Z",
+        "sourceUrl": "https://api.weather.gov/products/25725d6f-518e-4032-bec3-aa8204f1762e"
       },
       "weatherConflict": false,
       "book": {
-        "asOf": "2026-11-28T20:29:33.002Z",
-        "receivedAt": "2026-11-28T20:30:07.330Z",
-        "ageSeconds": 34.328,
+        "asOf": "2026-11-29T01:20:32.559Z",
+        "receivedAt": "2026-11-29T01:32:41.717Z",
+        "ageSeconds": 729.158,
         "noAsk": null,
         "state": "MARKET_STATE_OPEN",
-        "valid": true,
-        "reasons": [],
-        "sourceAgeSeconds": 34.328,
+        "valid": false,
+        "reasons": [
+          "Book timestamp too old for simulation"
+        ],
+        "sourceAgeSeconds": 729.158,
         "transport": {
-          "requestStartedAt": "2026-11-28T20:30:07.316Z",
-          "receivedAt": "2026-11-28T20:30:07.330Z",
-          "durationMs": 14,
-          "httpDate": "Sat, 28 Nov 2026 20:30:07 GMT",
-          "httpAge": "15",
+          "requestStartedAt": "2026-11-29T01:32:41.706Z",
+          "receivedAt": "2026-11-29T01:32:41.717Z",
+          "durationMs": 11,
+          "httpDate": "Sun, 29 Nov 2026 01:32:41 GMT",
+          "httpAge": "7",
           "cacheControl": "public, max-age=30"
         },
         "topNoAsks": []
@@ -1342,13 +1347,13 @@
       "detail": null,
       "diagnostic": {
         "evidenceEliminated": false,
-        "noAskLevels": 0,
-        "displayedNoContracts": 0,
-        "noPriceWithinCap": false,
-        "noPriceWithinCapAfterBuffer": false,
+        "noAskLevels": 5,
+        "displayedNoContracts": 25269,
+        "noPriceWithinCap": true,
+        "noPriceWithinCapAfterBuffer": true,
         "sourceAgeOnlyBlocked": true,
-        "quoteSourceAgeSeconds": 1867.492,
-        "quoteReceiptAgeSeconds": 0,
+        "quoteSourceAgeSeconds": 710.009,
+        "quoteReceiptAgeSeconds": 0.001,
         "bookReasons": [
           "Book timestamp too old for simulation"
         ],
@@ -1358,35 +1363,56 @@
         "sourceAgeBlockedCapacityU": null
       },
       "evidence": {
-        "id": "f113228345a7989e0cd5c3a587fb4d895b984512405005435b30c512d92f9ef8",
-        "kind": "ASOS_SIX_HOUR",
-        "floorF": 52,
-        "issuedAt": null,
-        "observedAt": "2026-11-28T17:53:00.000Z",
-        "firstSeenAt": "2026-11-28T20:27:03.241Z",
-        "sourceUrl": "https://aviationweather.gov/api/data/metar?ids=KMIA,KOPF,KTMB,KFLL,KMDW&format=json&hours=3"
+        "id": "f7287527471a202eb31dd7ac61ecf15738d1df0e6d9f5ee33be4e3d974296aac",
+        "kind": "CLI_PRELIMINARY",
+        "floorF": 55,
+        "issuedAt": "2026-11-28T22:33:00.000Z",
+        "observedAt": null,
+        "firstSeenAt": "2026-11-29T01:29:38.616Z",
+        "sourceUrl": "https://api.weather.gov/products/5288c4f1-ce9b-4368-ba7e-c192b28c00ff"
       },
       "weatherConflict": false,
       "book": {
-        "asOf": "2026-11-28T19:59:00.091Z",
-        "receivedAt": "2026-11-28T20:30:07.583Z",
-        "ageSeconds": 1867.492,
-        "noAsk": null,
+        "asOf": "2026-11-29T01:20:51.957Z",
+        "receivedAt": "2026-11-29T01:32:41.966Z",
+        "ageSeconds": 710.009,
+        "noAsk": 0.04,
         "state": "MARKET_STATE_OPEN",
         "valid": false,
         "reasons": [
           "Book timestamp too old for simulation"
         ],
-        "sourceAgeSeconds": 1867.492,
+        "sourceAgeSeconds": 710.009,
         "transport": {
-          "requestStartedAt": "2026-11-28T20:30:07.566Z",
-          "receivedAt": "2026-11-28T20:30:07.583Z",
-          "durationMs": 17,
-          "httpDate": "Sat, 28 Nov 2026 20:30:07 GMT",
-          "httpAge": "15",
+          "requestStartedAt": "2026-11-29T01:32:41.956Z",
+          "receivedAt": "2026-11-29T01:32:41.966Z",
+          "durationMs": 10,
+          "httpDate": "Sun, 29 Nov 2026 01:32:41 GMT",
+          "httpAge": "14",
           "cacheControl": "public, max-age=30"
         },
-        "topNoAsks": []
+        "topNoAsks": [
+          {
+            "priceU": 40000,
+            "qty": 33
+          },
+          {
+            "priceU": 50000,
+            "qty": 5222
+          },
+          {
+            "priceU": 960000,
+            "qty": 5
+          },
+          {
+            "priceU": 970000,
+            "qty": 10
+          },
+          {
+            "priceU": 990000,
+            "qty": 19999
+          }
+        ]
       },
       "signal": null,
       "quoteCapacity": null
@@ -1413,7 +1439,7 @@
         "noPriceWithinCap": false,
         "noPriceWithinCapAfterBuffer": false,
         "sourceAgeOnlyBlocked": true,
-        "quoteSourceAgeSeconds": 452.045,
+        "quoteSourceAgeSeconds": 2564.412,
         "quoteReceiptAgeSeconds": 0,
         "bookReasons": [
           "Book timestamp too old for simulation"
@@ -1424,32 +1450,32 @@
         "sourceAgeBlockedCapacityU": null
       },
       "evidence": {
-        "id": "35ef8c32ad47a21e731a3d9326efc628d41d1452e0914213f89861037b815f80",
-        "kind": "ASOS_SIX_HOUR",
-        "floorF": 68,
-        "issuedAt": null,
-        "observedAt": "2026-11-28T17:53:00.000Z",
-        "firstSeenAt": "2026-11-28T20:27:03.241Z",
-        "sourceUrl": "https://aviationweather.gov/api/data/metar?ids=KORD,KPWK,KIGQ,KLAX,KHHR&format=json&hours=3"
+        "id": "f2a929cc68961227653c9e21919c04f4890c21efaa92d658fa664795308d4594",
+        "kind": "CLI_PRELIMINARY",
+        "floorF": 74,
+        "issuedAt": "2026-11-29T01:26:00.000Z",
+        "observedAt": null,
+        "firstSeenAt": "2026-11-29T01:31:38.144Z",
+        "sourceUrl": "https://api.weather.gov/products/3ea825d0-9308-4c93-8124-b91fa9592340"
       },
       "weatherConflict": false,
       "book": {
-        "asOf": "2026-11-28T20:22:35.786Z",
-        "receivedAt": "2026-11-28T20:30:07.831Z",
-        "ageSeconds": 452.045,
+        "asOf": "2026-11-29T00:49:57.804Z",
+        "receivedAt": "2026-11-29T01:32:42.216Z",
+        "ageSeconds": 2564.412,
         "noAsk": null,
         "state": "MARKET_STATE_OPEN",
         "valid": false,
         "reasons": [
           "Book timestamp too old for simulation"
         ],
-        "sourceAgeSeconds": 452.045,
+        "sourceAgeSeconds": 2564.412,
         "transport": {
-          "requestStartedAt": "2026-11-28T20:30:07.817Z",
-          "receivedAt": "2026-11-28T20:30:07.831Z",
-          "durationMs": 14,
-          "httpDate": "Sat, 28 Nov 2026 20:30:07 GMT",
-          "httpAge": "28",
+          "requestStartedAt": "2026-11-29T01:32:42.206Z",
+          "receivedAt": "2026-11-29T01:32:42.216Z",
+          "durationMs": 10,
+          "httpDate": "Sun, 29 Nov 2026 01:32:42 GMT",
+          "httpAge": "17",
           "cacheControl": "public, max-age=30"
         },
         "topNoAsks": []
@@ -1474,12 +1500,12 @@
       "detail": null,
       "diagnostic": {
         "evidenceEliminated": false,
-        "noAskLevels": 1,
-        "displayedNoContracts": 496,
+        "noAskLevels": 0,
+        "displayedNoContracts": 0,
         "noPriceWithinCap": false,
         "noPriceWithinCapAfterBuffer": false,
         "sourceAgeOnlyBlocked": false,
-        "quoteSourceAgeSeconds": 22.375,
+        "quoteSourceAgeSeconds": 86.398,
         "quoteReceiptAgeSeconds": 0,
         "bookReasons": [],
         "ruleIssues": [],
@@ -1488,38 +1514,33 @@
         "sourceAgeBlockedCapacityU": null
       },
       "evidence": {
-        "id": "90b6debdf822728578db87fa69254c62e1db30156c1a2198921a5f0ec1f7a36b",
-        "kind": "ASOS_SIX_HOUR",
-        "floorF": 58,
-        "issuedAt": null,
-        "observedAt": "2026-11-28T17:56:00.000Z",
-        "firstSeenAt": "2026-11-28T20:27:03.241Z",
-        "sourceUrl": "https://aviationweather.gov/api/data/metar?ids=KSMO,KTOA,KSFO,KSQL,KOAK&format=json&hours=3"
+        "id": "95ac5efd99c509aabcc87b983eaff39c313f295377e07fad76ab042eb45b3f08",
+        "kind": "CLI_PRELIMINARY",
+        "floorF": 64,
+        "issuedAt": "2026-11-29T00:30:00.000Z",
+        "observedAt": null,
+        "firstSeenAt": "2026-11-29T01:29:38.754Z",
+        "sourceUrl": "https://api.weather.gov/products/25e74841-ba93-4c03-8241-12d54a0b1de5"
       },
       "weatherConflict": false,
       "book": {
-        "asOf": "2026-11-28T20:29:45.750Z",
-        "receivedAt": "2026-11-28T20:30:08.125Z",
-        "ageSeconds": 22.375,
-        "noAsk": 0.99,
+        "asOf": "2026-11-29T01:31:16.069Z",
+        "receivedAt": "2026-11-29T01:32:42.467Z",
+        "ageSeconds": 86.398,
+        "noAsk": null,
         "state": "MARKET_STATE_OPEN",
         "valid": true,
         "reasons": [],
-        "sourceAgeSeconds": 22.375,
+        "sourceAgeSeconds": 86.398,
         "transport": {
-          "requestStartedAt": "2026-11-28T20:30:08.067Z",
-          "receivedAt": "2026-11-28T20:30:08.125Z",
-          "durationMs": 58,
-          "httpDate": "Sat, 28 Nov 2026 20:30:08 GMT",
-          "httpAge": "0",
+          "requestStartedAt": "2026-11-29T01:32:42.456Z",
+          "receivedAt": "2026-11-29T01:32:42.467Z",
+          "durationMs": 11,
+          "httpDate": "Sun, 29 Nov 2026 01:32:42 GMT",
+          "httpAge": "11",
           "cacheControl": "public, max-age=30"
         },
-        "topNoAsks": [
-          {
-            "priceU": 990000,
-            "qty": 496
-          }
-        ]
+        "topNoAsks": []
       },
       "signal": null,
       "quoteCapacity": null
@@ -1545,40 +1566,44 @@
         "displayedNoContracts": 0,
         "noPriceWithinCap": false,
         "noPriceWithinCapAfterBuffer": false,
-        "sourceAgeOnlyBlocked": false,
-        "quoteSourceAgeSeconds": 18.452,
+        "sourceAgeOnlyBlocked": true,
+        "quoteSourceAgeSeconds": 172.464,
         "quoteReceiptAgeSeconds": 0,
-        "bookReasons": [],
+        "bookReasons": [
+          "Book timestamp too old for simulation"
+        ],
         "ruleIssues": [],
         "weatherFresh": true,
         "availablePaperBudgetU": 100000000,
         "sourceAgeBlockedCapacityU": null
       },
       "evidence": {
-        "id": "61784447a82fe6b24ca94cd04077b01b0237a0d8f13010abec3ac747a909e6c6",
-        "kind": "ASOS_SIX_HOUR",
+        "id": "8e393558cddef32762e2283bb721c72c0197714313de00d7ac81f75efec40616",
+        "kind": "CLI_PRELIMINARY",
         "floorF": 51,
-        "issuedAt": null,
-        "observedAt": "2026-11-28T17:51:00.000Z",
-        "firstSeenAt": "2026-11-28T20:27:03.241Z",
-        "sourceUrl": "https://aviationweather.gov/api/data/metar?ids=KNYC,KLGA,KEWR,KTEB,KJRB&format=json&hours=3"
+        "issuedAt": "2026-11-28T21:32:00.000Z",
+        "observedAt": null,
+        "firstSeenAt": "2026-11-29T01:29:38.105Z",
+        "sourceUrl": "https://api.weather.gov/products/a466d385-9650-4e06-aab0-d6424dcc9eda"
       },
       "weatherConflict": false,
       "book": {
-        "asOf": "2026-11-28T20:29:49.881Z",
-        "receivedAt": "2026-11-28T20:30:08.333Z",
-        "ageSeconds": 18.452,
+        "asOf": "2026-11-29T01:29:50.252Z",
+        "receivedAt": "2026-11-29T01:32:42.716Z",
+        "ageSeconds": 172.464,
         "noAsk": null,
         "state": "MARKET_STATE_OPEN",
-        "valid": true,
-        "reasons": [],
-        "sourceAgeSeconds": 18.452,
+        "valid": false,
+        "reasons": [
+          "Book timestamp too old for simulation"
+        ],
+        "sourceAgeSeconds": 172.464,
         "transport": {
-          "requestStartedAt": "2026-11-28T20:30:08.318Z",
-          "receivedAt": "2026-11-28T20:30:08.333Z",
-          "durationMs": 15,
-          "httpDate": "Sat, 28 Nov 2026 20:30:08 GMT",
-          "httpAge": "14",
+          "requestStartedAt": "2026-11-29T01:32:42.706Z",
+          "receivedAt": "2026-11-29T01:32:42.716Z",
+          "durationMs": 10,
+          "httpDate": "Sun, 29 Nov 2026 01:32:42 GMT",
+          "httpAge": "26",
           "cacheControl": "public, max-age=30"
         },
         "topNoAsks": []
@@ -1607,40 +1632,44 @@
         "displayedNoContracts": 0,
         "noPriceWithinCap": false,
         "noPriceWithinCapAfterBuffer": false,
-        "sourceAgeOnlyBlocked": false,
-        "quoteSourceAgeSeconds": 27.977,
-        "quoteReceiptAgeSeconds": 0.001,
-        "bookReasons": [],
+        "sourceAgeOnlyBlocked": true,
+        "quoteSourceAgeSeconds": 703.157,
+        "quoteReceiptAgeSeconds": 0,
+        "bookReasons": [
+          "Book timestamp too old for simulation"
+        ],
         "ruleIssues": [],
         "weatherFresh": true,
         "availablePaperBudgetU": 100000000,
         "sourceAgeBlockedCapacityU": null
       },
       "evidence": {
-        "id": "0668799af215cd91f3ced2d5bfac7da2ab61585b287828dd489d9d1451509944",
-        "kind": "ASOS_SIX_HOUR",
+        "id": "1f208683c8b3e99d71fb2c015943df46b5dea82ac8c3d160f242bb0fd8760052",
+        "kind": "CLI_PRELIMINARY",
         "floorF": 73,
-        "issuedAt": null,
-        "observedAt": "2026-11-28T17:53:00.000Z",
-        "firstSeenAt": "2026-11-28T20:27:03.241Z",
-        "sourceUrl": "https://aviationweather.gov/api/data/metar?ids=KMIA,KOPF,KTMB,KFLL,KMDW&format=json&hours=3"
+        "issuedAt": "2026-11-28T21:20:00.000Z",
+        "observedAt": null,
+        "firstSeenAt": "2026-11-29T01:29:38.308Z",
+        "sourceUrl": "https://api.weather.gov/products/25725d6f-518e-4032-bec3-aa8204f1762e"
       },
       "weatherConflict": false,
       "book": {
-        "asOf": "2026-11-28T20:29:40.606Z",
-        "receivedAt": "2026-11-28T20:30:08.583Z",
-        "ageSeconds": 27.977,
+        "asOf": "2026-11-29T01:20:59.809Z",
+        "receivedAt": "2026-11-29T01:32:42.966Z",
+        "ageSeconds": 703.157,
         "noAsk": null,
         "state": "MARKET_STATE_OPEN",
-        "valid": true,
-        "reasons": [],
-        "sourceAgeSeconds": 27.977,
+        "valid": false,
+        "reasons": [
+          "Book timestamp too old for simulation"
+        ],
+        "sourceAgeSeconds": 703.157,
         "transport": {
-          "requestStartedAt": "2026-11-28T20:30:08.569Z",
-          "receivedAt": "2026-11-28T20:30:08.583Z",
-          "durationMs": 14,
-          "httpDate": "Sat, 28 Nov 2026 20:30:08 GMT",
-          "httpAge": "24",
+          "requestStartedAt": "2026-11-29T01:32:42.957Z",
+          "receivedAt": "2026-11-29T01:32:42.966Z",
+          "durationMs": 9,
+          "httpDate": "Sun, 29 Nov 2026 01:32:42 GMT",
+          "httpAge": "5",
           "cacheControl": "public, max-age=30"
         },
         "topNoAsks": []
@@ -1669,40 +1698,44 @@
         "displayedNoContracts": 0,
         "noPriceWithinCap": false,
         "noPriceWithinCapAfterBuffer": false,
-        "sourceAgeOnlyBlocked": false,
-        "quoteSourceAgeSeconds": 51.239,
+        "sourceAgeOnlyBlocked": true,
+        "quoteSourceAgeSeconds": 223.101,
         "quoteReceiptAgeSeconds": 0,
-        "bookReasons": [],
+        "bookReasons": [
+          "Book timestamp too old for simulation"
+        ],
         "ruleIssues": [],
         "weatherFresh": true,
         "availablePaperBudgetU": 100000000,
         "sourceAgeBlockedCapacityU": null
       },
       "evidence": {
-        "id": "f113228345a7989e0cd5c3a587fb4d895b984512405005435b30c512d92f9ef8",
-        "kind": "ASOS_SIX_HOUR",
-        "floorF": 52,
-        "issuedAt": null,
-        "observedAt": "2026-11-28T17:53:00.000Z",
-        "firstSeenAt": "2026-11-28T20:27:03.241Z",
-        "sourceUrl": "https://aviationweather.gov/api/data/metar?ids=KMIA,KOPF,KTMB,KFLL,KMDW&format=json&hours=3"
+        "id": "f7287527471a202eb31dd7ac61ecf15738d1df0e6d9f5ee33be4e3d974296aac",
+        "kind": "CLI_PRELIMINARY",
+        "floorF": 55,
+        "issuedAt": "2026-11-28T22:33:00.000Z",
+        "observedAt": null,
+        "firstSeenAt": "2026-11-29T01:29:38.616Z",
+        "sourceUrl": "https://api.weather.gov/products/5288c4f1-ce9b-4368-ba7e-c192b28c00ff"
       },
       "weatherConflict": false,
       "book": {
-        "asOf": "2026-11-28T20:29:17.593Z",
-        "receivedAt": "2026-11-28T20:30:08.832Z",
-        "ageSeconds": 51.239,
+        "asOf": "2026-11-29T01:29:00.116Z",
+        "receivedAt": "2026-11-29T01:32:43.217Z",
+        "ageSeconds": 223.101,
         "noAsk": null,
         "state": "MARKET_STATE_OPEN",
-        "valid": true,
-        "reasons": [],
-        "sourceAgeSeconds": 51.239,
+        "valid": false,
+        "reasons": [
+          "Book timestamp too old for simulation"
+        ],
+        "sourceAgeSeconds": 223.101,
         "transport": {
-          "requestStartedAt": "2026-11-28T20:30:08.818Z",
-          "receivedAt": "2026-11-28T20:30:08.832Z",
-          "durationMs": 14,
-          "httpDate": "Sat, 28 Nov 2026 20:30:08 GMT",
-          "httpAge": "17",
+          "requestStartedAt": "2026-11-29T01:32:43.208Z",
+          "receivedAt": "2026-11-29T01:32:43.217Z",
+          "durationMs": 9,
+          "httpDate": "Sun, 29 Nov 2026 01:32:43 GMT",
+          "httpAge": "15",
           "cacheControl": "public, max-age=30"
         },
         "topNoAsks": []
@@ -1732,7 +1765,7 @@
         "noPriceWithinCap": false,
         "noPriceWithinCapAfterBuffer": false,
         "sourceAgeOnlyBlocked": true,
-        "quoteSourceAgeSeconds": 1083.766,
+        "quoteSourceAgeSeconds": 1439.301,
         "quoteReceiptAgeSeconds": 0.001,
         "bookReasons": [
           "Book timestamp too old for simulation"
@@ -1743,32 +1776,32 @@
         "sourceAgeBlockedCapacityU": null
       },
       "evidence": {
-        "id": "35ef8c32ad47a21e731a3d9326efc628d41d1452e0914213f89861037b815f80",
-        "kind": "ASOS_SIX_HOUR",
-        "floorF": 68,
-        "issuedAt": null,
-        "observedAt": "2026-11-28T17:53:00.000Z",
-        "firstSeenAt": "2026-11-28T20:27:03.241Z",
-        "sourceUrl": "https://aviationweather.gov/api/data/metar?ids=KORD,KPWK,KIGQ,KLAX,KHHR&format=json&hours=3"
+        "id": "f2a929cc68961227653c9e21919c04f4890c21efaa92d658fa664795308d4594",
+        "kind": "CLI_PRELIMINARY",
+        "floorF": 74,
+        "issuedAt": "2026-11-29T01:26:00.000Z",
+        "observedAt": null,
+        "firstSeenAt": "2026-11-29T01:31:38.144Z",
+        "sourceUrl": "https://api.weather.gov/products/3ea825d0-9308-4c93-8124-b91fa9592340"
       },
       "weatherConflict": false,
       "book": {
-        "asOf": "2026-11-28T20:12:05.316Z",
-        "receivedAt": "2026-11-28T20:30:09.082Z",
-        "ageSeconds": 1083.766,
+        "asOf": "2026-11-29T01:08:44.169Z",
+        "receivedAt": "2026-11-29T01:32:43.470Z",
+        "ageSeconds": 1439.301,
         "noAsk": null,
         "state": "MARKET_STATE_OPEN",
         "valid": false,
         "reasons": [
           "Book timestamp too old for simulation"
         ],
-        "sourceAgeSeconds": 1083.766,
+        "sourceAgeSeconds": 1439.301,
         "transport": {
-          "requestStartedAt": "2026-11-28T20:30:09.069Z",
-          "receivedAt": "2026-11-28T20:30:09.082Z",
-          "durationMs": 13,
-          "httpDate": "Sat, 28 Nov 2026 20:30:09 GMT",
-          "httpAge": "16",
+          "requestStartedAt": "2026-11-29T01:32:43.459Z",
+          "receivedAt": "2026-11-29T01:32:43.470Z",
+          "durationMs": 11,
+          "httpDate": "Sun, 29 Nov 2026 01:32:43 GMT",
+          "httpAge": "15",
           "cacheControl": "public, max-age=30"
         },
         "topNoAsks": []
@@ -1797,40 +1830,44 @@
         "displayedNoContracts": 0,
         "noPriceWithinCap": false,
         "noPriceWithinCapAfterBuffer": false,
-        "sourceAgeOnlyBlocked": false,
-        "quoteSourceAgeSeconds": 26.33,
-        "quoteReceiptAgeSeconds": 0,
-        "bookReasons": [],
+        "sourceAgeOnlyBlocked": true,
+        "quoteSourceAgeSeconds": 158.979,
+        "quoteReceiptAgeSeconds": 0.001,
+        "bookReasons": [
+          "Book timestamp too old for simulation"
+        ],
         "ruleIssues": [],
         "weatherFresh": true,
         "availablePaperBudgetU": 100000000,
         "sourceAgeBlockedCapacityU": null
       },
       "evidence": {
-        "id": "90b6debdf822728578db87fa69254c62e1db30156c1a2198921a5f0ec1f7a36b",
-        "kind": "ASOS_SIX_HOUR",
-        "floorF": 58,
-        "issuedAt": null,
-        "observedAt": "2026-11-28T17:56:00.000Z",
-        "firstSeenAt": "2026-11-28T20:27:03.241Z",
-        "sourceUrl": "https://aviationweather.gov/api/data/metar?ids=KSMO,KTOA,KSFO,KSQL,KOAK&format=json&hours=3"
+        "id": "95ac5efd99c509aabcc87b983eaff39c313f295377e07fad76ab042eb45b3f08",
+        "kind": "CLI_PRELIMINARY",
+        "floorF": 64,
+        "issuedAt": "2026-11-29T00:30:00.000Z",
+        "observedAt": null,
+        "firstSeenAt": "2026-11-29T01:29:38.754Z",
+        "sourceUrl": "https://api.weather.gov/products/25e74841-ba93-4c03-8241-12d54a0b1de5"
       },
       "weatherConflict": false,
       "book": {
-        "asOf": "2026-11-28T20:29:43.002Z",
-        "receivedAt": "2026-11-28T20:30:09.332Z",
-        "ageSeconds": 26.33,
+        "asOf": "2026-11-29T01:30:04.790Z",
+        "receivedAt": "2026-11-29T01:32:43.769Z",
+        "ageSeconds": 158.979,
         "noAsk": null,
         "state": "MARKET_STATE_OPEN",
-        "valid": true,
-        "reasons": [],
-        "sourceAgeSeconds": 26.33,
+        "valid": false,
+        "reasons": [
+          "Book timestamp too old for simulation"
+        ],
+        "sourceAgeSeconds": 158.979,
         "transport": {
-          "requestStartedAt": "2026-11-28T20:30:09.318Z",
-          "receivedAt": "2026-11-28T20:30:09.332Z",
-          "durationMs": 14,
-          "httpDate": "Sat, 28 Nov 2026 20:30:09 GMT",
-          "httpAge": "14",
+          "requestStartedAt": "2026-11-29T01:32:43.709Z",
+          "receivedAt": "2026-11-29T01:32:43.769Z",
+          "durationMs": 60,
+          "httpDate": "Sun, 29 Nov 2026 01:32:43 GMT",
+          "httpAge": "21",
           "cacheControl": "public, max-age=30"
         },
         "topNoAsks": []
@@ -1855,66 +1892,70 @@
       "detail": null,
       "diagnostic": {
         "evidenceEliminated": false,
-        "noAskLevels": 20,
-        "displayedNoContracts": 1460,
+        "noAskLevels": 15,
+        "displayedNoContracts": 17268,
         "noPriceWithinCap": true,
         "noPriceWithinCapAfterBuffer": true,
-        "sourceAgeOnlyBlocked": false,
-        "quoteSourceAgeSeconds": 16.12,
-        "quoteReceiptAgeSeconds": 0.001,
-        "bookReasons": [],
+        "sourceAgeOnlyBlocked": true,
+        "quoteSourceAgeSeconds": 704.163,
+        "quoteReceiptAgeSeconds": 0,
+        "bookReasons": [
+          "Book timestamp too old for simulation"
+        ],
         "ruleIssues": [],
         "weatherFresh": true,
         "availablePaperBudgetU": 100000000,
         "sourceAgeBlockedCapacityU": null
       },
       "evidence": {
-        "id": "61784447a82fe6b24ca94cd04077b01b0237a0d8f13010abec3ac747a909e6c6",
-        "kind": "ASOS_SIX_HOUR",
+        "id": "8e393558cddef32762e2283bb721c72c0197714313de00d7ac81f75efec40616",
+        "kind": "CLI_PRELIMINARY",
         "floorF": 51,
-        "issuedAt": null,
-        "observedAt": "2026-11-28T17:51:00.000Z",
-        "firstSeenAt": "2026-11-28T20:27:03.241Z",
-        "sourceUrl": "https://aviationweather.gov/api/data/metar?ids=KNYC,KLGA,KEWR,KTEB,KJRB&format=json&hours=3"
+        "issuedAt": "2026-11-28T21:32:00.000Z",
+        "observedAt": null,
+        "firstSeenAt": "2026-11-29T01:29:38.105Z",
+        "sourceUrl": "https://api.weather.gov/products/a466d385-9650-4e06-aab0-d6424dcc9eda"
       },
       "weatherConflict": false,
       "book": {
-        "asOf": "2026-11-28T20:29:53.462Z",
-        "receivedAt": "2026-11-28T20:30:09.582Z",
-        "ageSeconds": 16.12,
-        "noAsk": 0.11,
+        "asOf": "2026-11-29T01:20:59.806Z",
+        "receivedAt": "2026-11-29T01:32:43.969Z",
+        "ageSeconds": 704.163,
+        "noAsk": 0.01,
         "state": "MARKET_STATE_OPEN",
-        "valid": true,
-        "reasons": [],
-        "sourceAgeSeconds": 16.12,
+        "valid": false,
+        "reasons": [
+          "Book timestamp too old for simulation"
+        ],
+        "sourceAgeSeconds": 704.163,
         "transport": {
-          "requestStartedAt": "2026-11-28T20:30:09.569Z",
-          "receivedAt": "2026-11-28T20:30:09.582Z",
-          "durationMs": 13,
-          "httpDate": "Sat, 28 Nov 2026 20:30:09 GMT",
-          "httpAge": "11",
+          "requestStartedAt": "2026-11-29T01:32:43.958Z",
+          "receivedAt": "2026-11-29T01:32:43.969Z",
+          "durationMs": 11,
+          "httpDate": "Sun, 29 Nov 2026 01:32:43 GMT",
+          "httpAge": "26",
           "cacheControl": "public, max-age=30"
         },
         "topNoAsks": [
           {
-            "priceU": 110000,
-            "qty": 17
+            "priceU": 10000,
+            "qty": 11000
           },
           {
-            "priceU": 120000,
-            "qty": 6
+            "priceU": 40000,
+            "qty": 250
+          },
+          {
+            "priceU": 60000,
+            "qty": 200
+          },
+          {
+            "priceU": 80000,
+            "qty": 200
           },
           {
             "priceU": 130000,
-            "qty": 22
-          },
-          {
-            "priceU": 140000,
-            "qty": 51
-          },
-          {
-            "priceU": 160000,
-            "qty": 56
+            "qty": 5
           }
         ]
       },
@@ -1943,8 +1984,8 @@
         "noPriceWithinCap": false,
         "noPriceWithinCapAfterBuffer": false,
         "sourceAgeOnlyBlocked": true,
-        "quoteSourceAgeSeconds": 5463.549,
-        "quoteReceiptAgeSeconds": 0.339,
+        "quoteSourceAgeSeconds": 721.753,
+        "quoteReceiptAgeSeconds": 0.261,
         "bookReasons": [
           "Book timestamp too old for simulation"
         ],
@@ -1954,32 +1995,32 @@
         "sourceAgeBlockedCapacityU": null
       },
       "evidence": {
-        "id": "0668799af215cd91f3ced2d5bfac7da2ab61585b287828dd489d9d1451509944",
-        "kind": "ASOS_SIX_HOUR",
+        "id": "1f208683c8b3e99d71fb2c015943df46b5dea82ac8c3d160f242bb0fd8760052",
+        "kind": "CLI_PRELIMINARY",
         "floorF": 73,
-        "issuedAt": null,
-        "observedAt": "2026-11-28T17:53:00.000Z",
-        "firstSeenAt": "2026-11-28T20:27:03.241Z",
-        "sourceUrl": "https://aviationweather.gov/api/data/metar?ids=KMIA,KOPF,KTMB,KFLL,KMDW&format=json&hours=3"
+        "issuedAt": "2026-11-28T21:20:00.000Z",
+        "observedAt": null,
+        "firstSeenAt": "2026-11-29T01:29:38.308Z",
+        "sourceUrl": "https://api.weather.gov/products/25725d6f-518e-4032-bec3-aa8204f1762e"
       },
       "weatherConflict": false,
       "book": {
-        "asOf": "2026-11-28T18:59:06.284Z",
-        "receivedAt": "2026-11-28T20:30:09.833Z",
-        "ageSeconds": 5463.549,
+        "asOf": "2026-11-29T01:20:42.469Z",
+        "receivedAt": "2026-11-29T01:32:44.222Z",
+        "ageSeconds": 721.753,
         "noAsk": null,
         "state": "MARKET_STATE_OPEN",
         "valid": false,
         "reasons": [
           "Book timestamp too old for simulation"
         ],
-        "sourceAgeSeconds": 5463.549,
+        "sourceAgeSeconds": 721.753,
         "transport": {
-          "requestStartedAt": "2026-11-28T20:30:09.819Z",
-          "receivedAt": "2026-11-28T20:30:09.833Z",
-          "durationMs": 14,
-          "httpDate": "Sat, 28 Nov 2026 20:30:09 GMT",
-          "httpAge": "7",
+          "requestStartedAt": "2026-11-29T01:32:44.209Z",
+          "receivedAt": "2026-11-29T01:32:44.222Z",
+          "durationMs": 13,
+          "httpDate": "Sun, 29 Nov 2026 01:32:44 GMT",
+          "httpAge": "11",
           "cacheControl": "public, max-age=30"
         },
         "topNoAsks": []
@@ -2015,8 +2056,8 @@
         "noPriceWithinCap": false,
         "noPriceWithinCapAfterBuffer": false,
         "sourceAgeOnlyBlocked": true,
-        "quoteSourceAgeSeconds": 5671,
-        "quoteReceiptAgeSeconds": 0.358,
+        "quoteSourceAgeSeconds": 722.258,
+        "quoteReceiptAgeSeconds": 0.266,
         "bookReasons": [
           "Book timestamp too old for simulation"
         ],
@@ -2026,32 +2067,32 @@
         "sourceAgeBlockedCapacityU": null
       },
       "evidence": {
-        "id": "f113228345a7989e0cd5c3a587fb4d895b984512405005435b30c512d92f9ef8",
-        "kind": "ASOS_SIX_HOUR",
-        "floorF": 52,
-        "issuedAt": null,
-        "observedAt": "2026-11-28T17:53:00.000Z",
-        "firstSeenAt": "2026-11-28T20:27:03.241Z",
-        "sourceUrl": "https://aviationweather.gov/api/data/metar?ids=KMIA,KOPF,KTMB,KFLL,KMDW&format=json&hours=3"
+        "id": "f7287527471a202eb31dd7ac61ecf15738d1df0e6d9f5ee33be4e3d974296aac",
+        "kind": "CLI_PRELIMINARY",
+        "floorF": 55,
+        "issuedAt": "2026-11-28T22:33:00.000Z",
+        "observedAt": null,
+        "firstSeenAt": "2026-11-29T01:29:38.616Z",
+        "sourceUrl": "https://api.weather.gov/products/5288c4f1-ce9b-4368-ba7e-c192b28c00ff"
       },
       "weatherConflict": false,
       "book": {
-        "asOf": "2026-11-28T18:55:39.333Z",
-        "receivedAt": "2026-11-28T20:30:10.333Z",
-        "ageSeconds": 5671,
+        "asOf": "2026-11-29T01:20:42.462Z",
+        "receivedAt": "2026-11-29T01:32:44.720Z",
+        "ageSeconds": 722.258,
         "noAsk": null,
         "state": "MARKET_STATE_OPEN",
         "valid": false,
         "reasons": [
           "Book timestamp too old for simulation"
         ],
-        "sourceAgeSeconds": 5671,
+        "sourceAgeSeconds": 722.258,
         "transport": {
-          "requestStartedAt": "2026-11-28T20:30:10.320Z",
-          "receivedAt": "2026-11-28T20:30:10.333Z",
-          "durationMs": 13,
-          "httpDate": "Sat, 28 Nov 2026 20:30:10 GMT",
-          "httpAge": "9",
+          "requestStartedAt": "2026-11-29T01:32:44.709Z",
+          "receivedAt": "2026-11-29T01:32:44.720Z",
+          "durationMs": 11,
+          "httpDate": "Sun, 29 Nov 2026 01:32:44 GMT",
+          "httpAge": "12",
           "cacheControl": "public, max-age=30"
         },
         "topNoAsks": []
@@ -2081,63 +2122,60 @@
       "status": "FEE_REVIEW_REQUIRED",
       "detail": null,
       "diagnostic": {
-        "evidenceEliminated": false,
-        "noAskLevels": 3,
-        "displayedNoContracts": 833,
-        "noPriceWithinCap": true,
-        "noPriceWithinCapAfterBuffer": true,
-        "sourceAgeOnlyBlocked": false,
-        "quoteSourceAgeSeconds": 14.499,
-        "quoteReceiptAgeSeconds": 0.001,
-        "bookReasons": [],
+        "evidenceEliminated": true,
+        "noAskLevels": 0,
+        "displayedNoContracts": 0,
+        "noPriceWithinCap": false,
+        "noPriceWithinCapAfterBuffer": false,
+        "sourceAgeOnlyBlocked": true,
+        "quoteSourceAgeSeconds": 1861.215,
+        "quoteReceiptAgeSeconds": 0.261,
+        "bookReasons": [
+          "Book timestamp too old for simulation"
+        ],
         "ruleIssues": [],
         "weatherFresh": true,
         "availablePaperBudgetU": 100000000,
         "sourceAgeBlockedCapacityU": null
       },
       "evidence": {
-        "id": "35ef8c32ad47a21e731a3d9326efc628d41d1452e0914213f89861037b815f80",
-        "kind": "ASOS_SIX_HOUR",
-        "floorF": 68,
-        "issuedAt": null,
-        "observedAt": "2026-11-28T17:53:00.000Z",
-        "firstSeenAt": "2026-11-28T20:27:03.241Z",
-        "sourceUrl": "https://aviationweather.gov/api/data/metar?ids=KORD,KPWK,KIGQ,KLAX,KHHR&format=json&hours=3"
+        "id": "f2a929cc68961227653c9e21919c04f4890c21efaa92d658fa664795308d4594",
+        "kind": "CLI_PRELIMINARY",
+        "floorF": 74,
+        "issuedAt": "2026-11-29T01:26:00.000Z",
+        "observedAt": null,
+        "firstSeenAt": "2026-11-29T01:31:38.144Z",
+        "sourceUrl": "https://api.weather.gov/products/3ea825d0-9308-4c93-8124-b91fa9592340"
       },
       "weatherConflict": false,
       "book": {
-        "asOf": "2026-11-28T20:29:56.336Z",
-        "receivedAt": "2026-11-28T20:30:10.835Z",
-        "ageSeconds": 14.499,
-        "noAsk": 0.96,
+        "asOf": "2026-11-29T01:01:44.004Z",
+        "receivedAt": "2026-11-29T01:32:45.219Z",
+        "ageSeconds": 1861.215,
+        "noAsk": null,
         "state": "MARKET_STATE_OPEN",
-        "valid": true,
-        "reasons": [],
-        "sourceAgeSeconds": 14.499,
+        "valid": false,
+        "reasons": [
+          "Book timestamp too old for simulation"
+        ],
+        "sourceAgeSeconds": 1861.215,
         "transport": {
-          "requestStartedAt": "2026-11-28T20:30:10.821Z",
-          "receivedAt": "2026-11-28T20:30:10.835Z",
-          "durationMs": 14,
-          "httpDate": "Sat, 28 Nov 2026 20:30:10 GMT",
-          "httpAge": "8",
+          "requestStartedAt": "2026-11-29T01:32:45.209Z",
+          "receivedAt": "2026-11-29T01:32:45.219Z",
+          "durationMs": 10,
+          "httpDate": "Sun, 29 Nov 2026 01:32:45 GMT",
+          "httpAge": "14",
           "cacheControl": "public, max-age=30"
         },
-        "topNoAsks": [
-          {
-            "priceU": 960000,
-            "qty": 201
-          },
-          {
-            "priceU": 970000,
-            "qty": 66
-          },
-          {
-            "priceU": 980000,
-            "qty": 566
-          }
-        ]
+        "topNoAsks": []
       },
-      "signal": null,
+      "signal": {
+        "firstSeenAt": "2026-11-29T01:29:48.177Z",
+        "evidenceId": "5d7f8f4753359f6578136fca4ef40cdc3fd1c2fd6373cb62b8fa73f1f6ca44e9",
+        "rulesHash": "8f41b67b8fa7d4efe8dc7b681e557133b119eec912a0b906e5abbf9dd95d9953",
+        "firstBookAt": "2026-11-29T01:29:47.914Z",
+        "firstNoAsk": null
+      },
       "quoteCapacity": null
     },
     {
@@ -2156,50 +2194,60 @@
       "status": "FEE_REVIEW_REQUIRED",
       "detail": null,
       "diagnostic": {
-        "evidenceEliminated": false,
+        "evidenceEliminated": true,
         "noAskLevels": 0,
         "displayedNoContracts": 0,
         "noPriceWithinCap": false,
         "noPriceWithinCapAfterBuffer": false,
-        "sourceAgeOnlyBlocked": false,
-        "quoteSourceAgeSeconds": 75.092,
-        "quoteReceiptAgeSeconds": 0.001,
-        "bookReasons": [],
+        "sourceAgeOnlyBlocked": true,
+        "quoteSourceAgeSeconds": 705.905,
+        "quoteReceiptAgeSeconds": 0.262,
+        "bookReasons": [
+          "Book timestamp too old for simulation"
+        ],
         "ruleIssues": [],
         "weatherFresh": true,
         "availablePaperBudgetU": 100000000,
         "sourceAgeBlockedCapacityU": null
       },
       "evidence": {
-        "id": "90b6debdf822728578db87fa69254c62e1db30156c1a2198921a5f0ec1f7a36b",
-        "kind": "ASOS_SIX_HOUR",
-        "floorF": 58,
-        "issuedAt": null,
-        "observedAt": "2026-11-28T17:56:00.000Z",
-        "firstSeenAt": "2026-11-28T20:27:03.241Z",
-        "sourceUrl": "https://aviationweather.gov/api/data/metar?ids=KSMO,KTOA,KSFO,KSQL,KOAK&format=json&hours=3"
+        "id": "95ac5efd99c509aabcc87b983eaff39c313f295377e07fad76ab042eb45b3f08",
+        "kind": "CLI_PRELIMINARY",
+        "floorF": 64,
+        "issuedAt": "2026-11-29T00:30:00.000Z",
+        "observedAt": null,
+        "firstSeenAt": "2026-11-29T01:29:38.754Z",
+        "sourceUrl": "https://api.weather.gov/products/25e74841-ba93-4c03-8241-12d54a0b1de5"
       },
       "weatherConflict": false,
       "book": {
-        "asOf": "2026-11-28T20:28:55.992Z",
-        "receivedAt": "2026-11-28T20:30:11.084Z",
-        "ageSeconds": 75.092,
+        "asOf": "2026-11-29T01:20:59.813Z",
+        "receivedAt": "2026-11-29T01:32:45.718Z",
+        "ageSeconds": 705.905,
         "noAsk": null,
         "state": "MARKET_STATE_OPEN",
-        "valid": true,
-        "reasons": [],
-        "sourceAgeSeconds": 75.092,
+        "valid": false,
+        "reasons": [
+          "Book timestamp too old for simulation"
+        ],
+        "sourceAgeSeconds": 705.905,
         "transport": {
-          "requestStartedAt": "2026-11-28T20:30:11.071Z",
-          "receivedAt": "2026-11-28T20:30:11.084Z",
-          "durationMs": 13,
-          "httpDate": "Sat, 28 Nov 2026 20:30:11 GMT",
-          "httpAge": "10",
+          "requestStartedAt": "2026-11-29T01:32:45.708Z",
+          "receivedAt": "2026-11-29T01:32:45.718Z",
+          "durationMs": 10,
+          "httpDate": "Sun, 29 Nov 2026 01:32:45 GMT",
+          "httpAge": "2",
           "cacheControl": "public, max-age=30"
         },
         "topNoAsks": []
       },
-      "signal": null,
+      "signal": {
+        "firstSeenAt": "2026-11-29T01:29:48.677Z",
+        "evidenceId": "95ac5efd99c509aabcc87b983eaff39c313f295377e07fad76ab042eb45b3f08",
+        "rulesHash": "916982375270af10d8589dd37a885884d743f7824d5623d473563b45c6a1be65",
+        "firstBookAt": "2026-11-29T01:29:48.413Z",
+        "firstNoAsk": null
+      },
       "quoteCapacity": null
     },
     {
@@ -2224,8 +2272,8 @@
         "noPriceWithinCap": false,
         "noPriceWithinCapAfterBuffer": false,
         "sourceAgeOnlyBlocked": false,
-        "quoteSourceAgeSeconds": 35.352,
-        "quoteReceiptAgeSeconds": 0,
+        "quoteSourceAgeSeconds": 39.124,
+        "quoteReceiptAgeSeconds": 0.001,
         "bookReasons": [],
         "ruleIssues": [],
         "weatherFresh": false,
@@ -2235,20 +2283,20 @@
       "evidence": null,
       "weatherConflict": false,
       "book": {
-        "asOf": "2026-11-28T20:29:36.003Z",
-        "receivedAt": "2026-11-28T20:30:11.355Z",
-        "ageSeconds": 35.352,
+        "asOf": "2026-11-29T01:32:07.095Z",
+        "receivedAt": "2026-11-29T01:32:46.219Z",
+        "ageSeconds": 39.124,
         "noAsk": null,
         "state": "MARKET_STATE_OPEN",
         "valid": true,
         "reasons": [],
-        "sourceAgeSeconds": 35.352,
+        "sourceAgeSeconds": 39.124,
         "transport": {
-          "requestStartedAt": "2026-11-28T20:30:11.321Z",
-          "receivedAt": "2026-11-28T20:30:11.355Z",
-          "durationMs": 34,
-          "httpDate": "Sat, 28 Nov 2026 20:30:11 GMT",
-          "httpAge": "7",
+          "requestStartedAt": "2026-11-29T01:32:46.208Z",
+          "receivedAt": "2026-11-29T01:32:46.219Z",
+          "durationMs": 11,
+          "httpDate": "Sun, 29 Nov 2026 01:32:46 GMT",
+          "httpAge": "21",
           "cacheControl": "public, max-age=30"
         },
         "topNoAsks": []
@@ -2277,10 +2325,12 @@
         "displayedNoContracts": 0,
         "noPriceWithinCap": false,
         "noPriceWithinCapAfterBuffer": false,
-        "sourceAgeOnlyBlocked": false,
-        "quoteSourceAgeSeconds": 34.359,
+        "sourceAgeOnlyBlocked": true,
+        "quoteSourceAgeSeconds": 143.52,
         "quoteReceiptAgeSeconds": 0,
-        "bookReasons": [],
+        "bookReasons": [
+          "Book timestamp too old for simulation"
+        ],
         "ruleIssues": [],
         "weatherFresh": false,
         "availablePaperBudgetU": 100000000,
@@ -2289,20 +2339,22 @@
       "evidence": null,
       "weatherConflict": false,
       "book": {
-        "asOf": "2026-11-28T20:29:37.244Z",
-        "receivedAt": "2026-11-28T20:30:11.603Z",
-        "ageSeconds": 34.359,
+        "asOf": "2026-11-29T01:30:22.949Z",
+        "receivedAt": "2026-11-29T01:32:46.469Z",
+        "ageSeconds": 143.52,
         "noAsk": null,
         "state": "MARKET_STATE_OPEN",
-        "valid": true,
-        "reasons": [],
-        "sourceAgeSeconds": 34.359,
+        "valid": false,
+        "reasons": [
+          "Book timestamp too old for simulation"
+        ],
+        "sourceAgeSeconds": 143.52,
         "transport": {
-          "requestStartedAt": "2026-11-28T20:30:11.572Z",
-          "receivedAt": "2026-11-28T20:30:11.603Z",
-          "durationMs": 31,
-          "httpDate": "Sat, 28 Nov 2026 20:30:11 GMT",
-          "httpAge": "1",
+          "requestStartedAt": "2026-11-29T01:32:46.458Z",
+          "receivedAt": "2026-11-29T01:32:46.469Z",
+          "durationMs": 11,
+          "httpDate": "Sun, 29 Nov 2026 01:32:46 GMT",
+          "httpAge": "21",
           "cacheControl": "public, max-age=30"
         },
         "topNoAsks": []
@@ -2331,10 +2383,12 @@
         "displayedNoContracts": 0,
         "noPriceWithinCap": false,
         "noPriceWithinCapAfterBuffer": false,
-        "sourceAgeOnlyBlocked": false,
-        "quoteSourceAgeSeconds": 39.852,
+        "sourceAgeOnlyBlocked": true,
+        "quoteSourceAgeSeconds": 133.248,
         "quoteReceiptAgeSeconds": 0.001,
-        "bookReasons": [],
+        "bookReasons": [
+          "Book timestamp too old for simulation"
+        ],
         "ruleIssues": [],
         "weatherFresh": false,
         "availablePaperBudgetU": 100000000,
@@ -2343,20 +2397,22 @@
       "evidence": null,
       "weatherConflict": false,
       "book": {
-        "asOf": "2026-11-28T20:29:32.002Z",
-        "receivedAt": "2026-11-28T20:30:11.854Z",
-        "ageSeconds": 39.852,
+        "asOf": "2026-11-29T01:30:33.478Z",
+        "receivedAt": "2026-11-29T01:32:46.726Z",
+        "ageSeconds": 133.248,
         "noAsk": null,
         "state": "MARKET_STATE_OPEN",
-        "valid": true,
-        "reasons": [],
-        "sourceAgeSeconds": 39.852,
+        "valid": false,
+        "reasons": [
+          "Book timestamp too old for simulation"
+        ],
+        "sourceAgeSeconds": 133.248,
         "transport": {
-          "requestStartedAt": "2026-11-28T20:30:11.822Z",
-          "receivedAt": "2026-11-28T20:30:11.854Z",
-          "durationMs": 32,
-          "httpDate": "Sat, 28 Nov 2026 20:30:11 GMT",
-          "httpAge": "6",
+          "requestStartedAt": "2026-11-29T01:32:46.709Z",
+          "receivedAt": "2026-11-29T01:32:46.726Z",
+          "durationMs": 17,
+          "httpDate": "Sun, 29 Nov 2026 01:32:46 GMT",
+          "httpAge": "17",
           "cacheControl": "public, max-age=30"
         },
         "topNoAsks": []
@@ -2381,13 +2437,13 @@
       "detail": null,
       "diagnostic": {
         "evidenceEliminated": false,
-        "noAskLevels": 22,
-        "displayedNoContracts": 2514,
+        "noAskLevels": 19,
+        "displayedNoContracts": 2993,
         "noPriceWithinCap": true,
         "noPriceWithinCapAfterBuffer": true,
         "sourceAgeOnlyBlocked": false,
-        "quoteSourceAgeSeconds": 22.15,
-        "quoteReceiptAgeSeconds": 0,
+        "quoteSourceAgeSeconds": 34.881,
+        "quoteReceiptAgeSeconds": 0.001,
         "bookReasons": [],
         "ruleIssues": [],
         "weatherFresh": false,
@@ -2397,42 +2453,42 @@
       "evidence": null,
       "weatherConflict": false,
       "book": {
-        "asOf": "2026-11-28T20:29:49.934Z",
-        "receivedAt": "2026-11-28T20:30:12.084Z",
-        "ageSeconds": 22.15,
-        "noAsk": 0.64,
+        "asOf": "2026-11-29T01:32:12.090Z",
+        "receivedAt": "2026-11-29T01:32:46.971Z",
+        "ageSeconds": 34.881,
+        "noAsk": 0.55,
         "state": "MARKET_STATE_OPEN",
         "valid": true,
         "reasons": [],
-        "sourceAgeSeconds": 22.15,
+        "sourceAgeSeconds": 34.881,
         "transport": {
-          "requestStartedAt": "2026-11-28T20:30:12.071Z",
-          "receivedAt": "2026-11-28T20:30:12.084Z",
-          "durationMs": 13,
-          "httpDate": "Sat, 28 Nov 2026 20:30:12 GMT",
-          "httpAge": "20",
+          "requestStartedAt": "2026-11-29T01:32:46.960Z",
+          "receivedAt": "2026-11-29T01:32:46.971Z",
+          "durationMs": 11,
+          "httpDate": "Sun, 29 Nov 2026 01:32:46 GMT",
+          "httpAge": "29",
           "cacheControl": "public, max-age=30"
         },
         "topNoAsks": [
           {
-            "priceU": 640000,
-            "qty": 72
+            "priceU": 550000,
+            "qty": 1
           },
           {
-            "priceU": 650000,
-            "qty": 21
+            "priceU": 570000,
+            "qty": 22
           },
           {
-            "priceU": 660000,
-            "qty": 72
+            "priceU": 580000,
+            "qty": 8
           },
           {
-            "priceU": 670000,
-            "qty": 112
+            "priceU": 590000,
+            "qty": 19
           },
           {
-            "priceU": 680000,
-            "qty": 54
+            "priceU": 600000,
+            "qty": 137
           }
         ]
       },
@@ -2457,12 +2513,12 @@
       "diagnostic": {
         "evidenceEliminated": false,
         "noAskLevels": 1,
-        "displayedNoContracts": 1,
+        "displayedNoContracts": 63,
         "noPriceWithinCap": false,
         "noPriceWithinCapAfterBuffer": false,
         "sourceAgeOnlyBlocked": false,
-        "quoteSourceAgeSeconds": 27.333,
-        "quoteReceiptAgeSeconds": 0.001,
+        "quoteSourceAgeSeconds": 20.017,
+        "quoteReceiptAgeSeconds": 0,
         "bookReasons": [],
         "ruleIssues": [],
         "weatherFresh": false,
@@ -2472,26 +2528,26 @@
       "evidence": null,
       "weatherConflict": false,
       "book": {
-        "asOf": "2026-11-28T20:29:45.002Z",
-        "receivedAt": "2026-11-28T20:30:12.335Z",
-        "ageSeconds": 27.333,
+        "asOf": "2026-11-29T01:32:27.204Z",
+        "receivedAt": "2026-11-29T01:32:47.221Z",
+        "ageSeconds": 20.017,
         "noAsk": 0.99,
         "state": "MARKET_STATE_OPEN",
         "valid": true,
         "reasons": [],
-        "sourceAgeSeconds": 27.333,
+        "sourceAgeSeconds": 20.017,
         "transport": {
-          "requestStartedAt": "2026-11-28T20:30:12.322Z",
-          "receivedAt": "2026-11-28T20:30:12.335Z",
-          "durationMs": 13,
-          "httpDate": "Sat, 28 Nov 2026 20:30:12 GMT",
-          "httpAge": "21",
+          "requestStartedAt": "2026-11-29T01:32:47.210Z",
+          "receivedAt": "2026-11-29T01:32:47.221Z",
+          "durationMs": 11,
+          "httpDate": "Sun, 29 Nov 2026 01:32:47 GMT",
+          "httpAge": "16",
           "cacheControl": "public, max-age=30"
         },
         "topNoAsks": [
           {
             "priceU": 990000,
-            "qty": 1
+            "qty": 63
           }
         ]
       },
@@ -2516,11 +2572,11 @@
       "diagnostic": {
         "evidenceEliminated": false,
         "noAskLevels": 12,
-        "displayedNoContracts": 118,
+        "displayedNoContracts": 119,
         "noPriceWithinCap": true,
         "noPriceWithinCapAfterBuffer": true,
         "sourceAgeOnlyBlocked": false,
-        "quoteSourceAgeSeconds": 41.725,
+        "quoteSourceAgeSeconds": 19.14,
         "quoteReceiptAgeSeconds": 0.001,
         "bookReasons": [],
         "ruleIssues": [],
@@ -2531,26 +2587,26 @@
       "evidence": null,
       "weatherConflict": false,
       "book": {
-        "asOf": "2026-11-28T20:29:30.913Z",
-        "receivedAt": "2026-11-28T20:30:12.638Z",
-        "ageSeconds": 41.725,
+        "asOf": "2026-11-29T01:32:28.329Z",
+        "receivedAt": "2026-11-29T01:32:47.469Z",
+        "ageSeconds": 19.14,
         "noAsk": 0.79,
         "state": "MARKET_STATE_OPEN",
         "valid": true,
         "reasons": [],
-        "sourceAgeSeconds": 41.725,
+        "sourceAgeSeconds": 19.14,
         "transport": {
-          "requestStartedAt": "2026-11-28T20:30:12.572Z",
-          "receivedAt": "2026-11-28T20:30:12.638Z",
-          "durationMs": 66,
-          "httpDate": "Sat, 28 Nov 2026 20:30:12 GMT",
-          "httpAge": "8",
+          "requestStartedAt": "2026-11-29T01:32:47.460Z",
+          "receivedAt": "2026-11-29T01:32:47.469Z",
+          "durationMs": 9,
+          "httpDate": "Sun, 29 Nov 2026 01:32:47 GMT",
+          "httpAge": "7",
           "cacheControl": "public, max-age=30"
         },
         "topNoAsks": [
           {
             "priceU": 790000,
-            "qty": 12
+            "qty": 13
           },
           {
             "priceU": 830000,
@@ -2566,7 +2622,7 @@
           },
           {
             "priceU": 870000,
-            "qty": 28
+            "qty": 8
           }
         ]
       },
@@ -2590,13 +2646,13 @@
       "detail": null,
       "diagnostic": {
         "evidenceEliminated": false,
-        "noAskLevels": 11,
-        "displayedNoContracts": 104,
+        "noAskLevels": 13,
+        "displayedNoContracts": 114,
         "noPriceWithinCap": true,
         "noPriceWithinCapAfterBuffer": true,
         "sourceAgeOnlyBlocked": true,
-        "quoteSourceAgeSeconds": 179.696,
-        "quoteReceiptAgeSeconds": 0.001,
+        "quoteSourceAgeSeconds": 267.482,
+        "quoteReceiptAgeSeconds": 0,
         "bookReasons": [
           "Book timestamp too old for simulation"
         ],
@@ -2608,25 +2664,29 @@
       "evidence": null,
       "weatherConflict": false,
       "book": {
-        "asOf": "2026-11-28T20:27:13.201Z",
-        "receivedAt": "2026-11-28T20:30:12.897Z",
-        "ageSeconds": 179.696,
-        "noAsk": 0.71,
+        "asOf": "2026-11-29T01:28:20.239Z",
+        "receivedAt": "2026-11-29T01:32:47.721Z",
+        "ageSeconds": 267.482,
+        "noAsk": 0.7,
         "state": "MARKET_STATE_OPEN",
         "valid": false,
         "reasons": [
           "Book timestamp too old for simulation"
         ],
-        "sourceAgeSeconds": 179.696,
+        "sourceAgeSeconds": 267.482,
         "transport": {
-          "requestStartedAt": "2026-11-28T20:30:12.823Z",
-          "receivedAt": "2026-11-28T20:30:12.897Z",
-          "durationMs": 74,
-          "httpDate": "Sat, 28 Nov 2026 20:30:12 GMT",
-          "httpAge": "5",
+          "requestStartedAt": "2026-11-29T01:32:47.710Z",
+          "receivedAt": "2026-11-29T01:32:47.721Z",
+          "durationMs": 11,
+          "httpDate": "Sun, 29 Nov 2026 01:32:47 GMT",
+          "httpAge": "27",
           "cacheControl": "public, max-age=30"
         },
         "topNoAsks": [
+          {
+            "priceU": 700000,
+            "qty": 10
+          },
           {
             "priceU": 710000,
             "qty": 6
@@ -2636,15 +2696,11 @@
             "qty": 2
           },
           {
-            "priceU": 890000,
+            "priceU": 850000,
             "qty": 4
           },
           {
-            "priceU": 900000,
-            "qty": 8
-          },
-          {
-            "priceU": 910000,
+            "priceU": 860000,
             "qty": 8
           }
         ]
@@ -2669,12 +2725,12 @@
       "detail": null,
       "diagnostic": {
         "evidenceEliminated": false,
-        "noAskLevels": 13,
-        "displayedNoContracts": 1497,
+        "noAskLevels": 11,
+        "displayedNoContracts": 1837,
         "noPriceWithinCap": true,
         "noPriceWithinCapAfterBuffer": true,
         "sourceAgeOnlyBlocked": false,
-        "quoteSourceAgeSeconds": 22.276,
+        "quoteSourceAgeSeconds": 36.709,
         "quoteReceiptAgeSeconds": 0.001,
         "bookReasons": [],
         "ruleIssues": [],
@@ -2685,42 +2741,42 @@
       "evidence": null,
       "weatherConflict": false,
       "book": {
-        "asOf": "2026-11-28T20:29:50.809Z",
-        "receivedAt": "2026-11-28T20:30:13.085Z",
-        "ageSeconds": 22.276,
-        "noAsk": 0.86,
+        "asOf": "2026-11-29T01:32:11.263Z",
+        "receivedAt": "2026-11-29T01:32:47.972Z",
+        "ageSeconds": 36.709,
+        "noAsk": 0.89,
         "state": "MARKET_STATE_OPEN",
         "valid": true,
         "reasons": [],
-        "sourceAgeSeconds": 22.276,
+        "sourceAgeSeconds": 36.709,
         "transport": {
-          "requestStartedAt": "2026-11-28T20:30:13.072Z",
-          "receivedAt": "2026-11-28T20:30:13.085Z",
-          "durationMs": 13,
-          "httpDate": "Sat, 28 Nov 2026 20:30:13 GMT",
-          "httpAge": "17",
+          "requestStartedAt": "2026-11-29T01:32:47.960Z",
+          "receivedAt": "2026-11-29T01:32:47.972Z",
+          "durationMs": 12,
+          "httpDate": "Sun, 29 Nov 2026 01:32:47 GMT",
+          "httpAge": "15",
           "cacheControl": "public, max-age=30"
         },
         "topNoAsks": [
           {
-            "priceU": 860000,
-            "qty": 1
-          },
-          {
-            "priceU": 870000,
-            "qty": 3
-          },
-          {
-            "priceU": 880000,
+            "priceU": 890000,
             "qty": 4
           },
           {
-            "priceU": 890000,
+            "priceU": 900000,
+            "qty": 83
+          },
+          {
+            "priceU": 910000,
             "qty": 18
           },
           {
-            "priceU": 900000,
-            "qty": 32
+            "priceU": 920000,
+            "qty": 668
+          },
+          {
+            "priceU": 930000,
+            "qty": 8
           }
         ]
       },
@@ -2744,12 +2800,12 @@
       "detail": null,
       "diagnostic": {
         "evidenceEliminated": false,
-        "noAskLevels": 21,
-        "displayedNoContracts": 3258,
+        "noAskLevels": 18,
+        "displayedNoContracts": 2843,
         "noPriceWithinCap": true,
         "noPriceWithinCapAfterBuffer": true,
         "sourceAgeOnlyBlocked": false,
-        "quoteSourceAgeSeconds": 10.15,
+        "quoteSourceAgeSeconds": 56.944,
         "quoteReceiptAgeSeconds": 0.001,
         "bookReasons": [],
         "ruleIssues": [],
@@ -2760,42 +2816,42 @@
       "evidence": null,
       "weatherConflict": false,
       "book": {
-        "asOf": "2026-11-28T20:30:03.185Z",
-        "receivedAt": "2026-11-28T20:30:13.335Z",
-        "ageSeconds": 10.15,
-        "noAsk": 0.51,
+        "asOf": "2026-11-29T01:31:51.275Z",
+        "receivedAt": "2026-11-29T01:32:48.219Z",
+        "ageSeconds": 56.944,
+        "noAsk": 0.54,
         "state": "MARKET_STATE_OPEN",
         "valid": true,
         "reasons": [],
-        "sourceAgeSeconds": 10.15,
+        "sourceAgeSeconds": 56.944,
         "transport": {
-          "requestStartedAt": "2026-11-28T20:30:13.322Z",
-          "receivedAt": "2026-11-28T20:30:13.335Z",
-          "durationMs": 13,
-          "httpDate": "Sat, 28 Nov 2026 20:30:13 GMT",
-          "httpAge": "6",
+          "requestStartedAt": "2026-11-29T01:32:48.209Z",
+          "receivedAt": "2026-11-29T01:32:48.219Z",
+          "durationMs": 10,
+          "httpDate": "Sun, 29 Nov 2026 01:32:48 GMT",
+          "httpAge": "27",
           "cacheControl": "public, max-age=30"
         },
         "topNoAsks": [
           {
-            "priceU": 510000,
-            "qty": 10
-          },
-          {
             "priceU": 540000,
-            "qty": 8
-          },
-          {
-            "priceU": 550000,
-            "qty": 35
+            "qty": 1
           },
           {
             "priceU": 560000,
-            "qty": 114
+            "qty": 17
           },
           {
             "priceU": 570000,
-            "qty": 46
+            "qty": 98
+          },
+          {
+            "priceU": 580000,
+            "qty": 16
+          },
+          {
+            "priceU": 590000,
+            "qty": 38
           }
         ]
       },
@@ -2820,12 +2876,12 @@
       "diagnostic": {
         "evidenceEliminated": false,
         "noAskLevels": 1,
-        "displayedNoContracts": 45,
+        "displayedNoContracts": 1773,
         "noPriceWithinCap": false,
         "noPriceWithinCapAfterBuffer": false,
         "sourceAgeOnlyBlocked": false,
-        "quoteSourceAgeSeconds": 30.553,
-        "quoteReceiptAgeSeconds": 0,
+        "quoteSourceAgeSeconds": 18.89,
+        "quoteReceiptAgeSeconds": 0.001,
         "bookReasons": [],
         "ruleIssues": [],
         "weatherFresh": false,
@@ -2835,26 +2891,26 @@
       "evidence": null,
       "weatherConflict": false,
       "book": {
-        "asOf": "2026-11-28T20:29:43.034Z",
-        "receivedAt": "2026-11-28T20:30:13.587Z",
-        "ageSeconds": 30.553,
+        "asOf": "2026-11-29T01:32:29.578Z",
+        "receivedAt": "2026-11-29T01:32:48.468Z",
+        "ageSeconds": 18.89,
         "noAsk": 0.99,
         "state": "MARKET_STATE_OPEN",
         "valid": true,
         "reasons": [],
-        "sourceAgeSeconds": 30.553,
+        "sourceAgeSeconds": 18.89,
         "transport": {
-          "requestStartedAt": "2026-11-28T20:30:13.573Z",
-          "receivedAt": "2026-11-28T20:30:13.587Z",
-          "durationMs": 14,
-          "httpDate": "Sat, 28 Nov 2026 20:30:13 GMT",
-          "httpAge": "20",
+          "requestStartedAt": "2026-11-29T01:32:48.458Z",
+          "receivedAt": "2026-11-29T01:32:48.468Z",
+          "durationMs": 10,
+          "httpDate": "Sun, 29 Nov 2026 01:32:48 GMT",
+          "httpAge": "4",
           "cacheControl": "public, max-age=30"
         },
         "topNoAsks": [
           {
             "priceU": 990000,
-            "qty": 45
+            "qty": 1773
           }
         ]
       },
@@ -2878,13 +2934,13 @@
       "detail": null,
       "diagnostic": {
         "evidenceEliminated": false,
-        "noAskLevels": 13,
-        "displayedNoContracts": 109,
+        "noAskLevels": 17,
+        "displayedNoContracts": 132,
         "noPriceWithinCap": true,
         "noPriceWithinCapAfterBuffer": true,
         "sourceAgeOnlyBlocked": false,
-        "quoteSourceAgeSeconds": 56.067,
-        "quoteReceiptAgeSeconds": 0,
+        "quoteSourceAgeSeconds": 72.948,
+        "quoteReceiptAgeSeconds": 0.001,
         "bookReasons": [],
         "ruleIssues": [],
         "weatherFresh": false,
@@ -2894,26 +2950,34 @@
       "evidence": null,
       "weatherConflict": false,
       "book": {
-        "asOf": "2026-11-28T20:29:17.798Z",
-        "receivedAt": "2026-11-28T20:30:13.865Z",
-        "ageSeconds": 56.067,
-        "noAsk": 0.47,
+        "asOf": "2026-11-29T01:31:35.768Z",
+        "receivedAt": "2026-11-29T01:32:48.716Z",
+        "ageSeconds": 72.948,
+        "noAsk": 0.57,
         "state": "MARKET_STATE_OPEN",
         "valid": true,
         "reasons": [],
-        "sourceAgeSeconds": 56.067,
+        "sourceAgeSeconds": 72.948,
         "transport": {
-          "requestStartedAt": "2026-11-28T20:30:13.824Z",
-          "receivedAt": "2026-11-28T20:30:13.865Z",
-          "durationMs": 41,
-          "httpDate": "Sat, 28 Nov 2026 20:30:13 GMT",
-          "httpAge": "10",
+          "requestStartedAt": "2026-11-29T01:32:48.707Z",
+          "receivedAt": "2026-11-29T01:32:48.716Z",
+          "durationMs": 9,
+          "httpDate": "Sun, 29 Nov 2026 01:32:48 GMT",
+          "httpAge": "21",
           "cacheControl": "public, max-age=30"
         },
         "topNoAsks": [
           {
-            "priceU": 470000,
-            "qty": 15
+            "priceU": 570000,
+            "qty": 3
+          },
+          {
+            "priceU": 590000,
+            "qty": 10
+          },
+          {
+            "priceU": 630000,
+            "qty": 10
           },
           {
             "priceU": 850000,
@@ -2922,14 +2986,6 @@
           {
             "priceU": 860000,
             "qty": 8
-          },
-          {
-            "priceU": 870000,
-            "qty": 8
-          },
-          {
-            "priceU": 880000,
-            "qty": 11
           }
         ]
       },
@@ -2953,12 +3009,12 @@
       "detail": null,
       "diagnostic": {
         "evidenceEliminated": false,
-        "noAskLevels": 13,
-        "displayedNoContracts": 111,
+        "noAskLevels": 11,
+        "displayedNoContracts": 116,
         "noPriceWithinCap": true,
         "noPriceWithinCapAfterBuffer": true,
         "sourceAgeOnlyBlocked": false,
-        "quoteSourceAgeSeconds": 39.508,
+        "quoteSourceAgeSeconds": 117.42,
         "quoteReceiptAgeSeconds": 0,
         "bookReasons": [],
         "ruleIssues": [],
@@ -2969,26 +3025,26 @@
       "evidence": null,
       "weatherConflict": false,
       "book": {
-        "asOf": "2026-11-28T20:29:34.607Z",
-        "receivedAt": "2026-11-28T20:30:14.115Z",
-        "ageSeconds": 39.508,
-        "noAsk": 0.55,
+        "asOf": "2026-11-29T01:30:51.546Z",
+        "receivedAt": "2026-11-29T01:32:48.966Z",
+        "ageSeconds": 117.42,
+        "noAsk": 0.82,
         "state": "MARKET_STATE_OPEN",
         "valid": true,
         "reasons": [],
-        "sourceAgeSeconds": 39.508,
+        "sourceAgeSeconds": 117.42,
         "transport": {
-          "requestStartedAt": "2026-11-28T20:30:14.075Z",
-          "receivedAt": "2026-11-28T20:30:14.115Z",
-          "durationMs": 40,
-          "httpDate": "Sat, 28 Nov 2026 20:30:14 GMT",
-          "httpAge": "4",
+          "requestStartedAt": "2026-11-29T01:32:48.956Z",
+          "receivedAt": "2026-11-29T01:32:48.966Z",
+          "durationMs": 10,
+          "httpDate": "Sun, 29 Nov 2026 01:32:48 GMT",
+          "httpAge": "28",
           "cacheControl": "public, max-age=30"
         },
         "topNoAsks": [
           {
-            "priceU": 550000,
-            "qty": 20
+            "priceU": 820000,
+            "qty": 30
           },
           {
             "priceU": 850000,
@@ -2996,7 +3052,7 @@
           },
           {
             "priceU": 860000,
-            "qty": 8
+            "qty": 18
           },
           {
             "priceU": 870000,
@@ -3028,13 +3084,13 @@
       "detail": null,
       "diagnostic": {
         "evidenceEliminated": false,
-        "noAskLevels": 20,
-        "displayedNoContracts": 1789,
+        "noAskLevels": 22,
+        "displayedNoContracts": 2033,
         "noPriceWithinCap": true,
         "noPriceWithinCapAfterBuffer": true,
         "sourceAgeOnlyBlocked": false,
-        "quoteSourceAgeSeconds": 20.234,
-        "quoteReceiptAgeSeconds": 0.001,
+        "quoteSourceAgeSeconds": 11.287,
+        "quoteReceiptAgeSeconds": 0,
         "bookReasons": [],
         "ruleIssues": [],
         "weatherFresh": false,
@@ -3044,41 +3100,41 @@
       "evidence": null,
       "weatherConflict": false,
       "book": {
-        "asOf": "2026-11-28T20:29:54.105Z",
-        "receivedAt": "2026-11-28T20:30:14.339Z",
-        "ageSeconds": 20.234,
-        "noAsk": 0.38,
+        "asOf": "2026-11-29T01:32:37.928Z",
+        "receivedAt": "2026-11-29T01:32:49.215Z",
+        "ageSeconds": 11.287,
+        "noAsk": 0.4,
         "state": "MARKET_STATE_OPEN",
         "valid": true,
         "reasons": [],
-        "sourceAgeSeconds": 20.234,
+        "sourceAgeSeconds": 11.287,
         "transport": {
-          "requestStartedAt": "2026-11-28T20:30:14.326Z",
-          "receivedAt": "2026-11-28T20:30:14.339Z",
-          "durationMs": 13,
-          "httpDate": "Sat, 28 Nov 2026 20:30:14 GMT",
-          "httpAge": "11",
+          "requestStartedAt": "2026-11-29T01:32:49.205Z",
+          "receivedAt": "2026-11-29T01:32:49.215Z",
+          "durationMs": 10,
+          "httpDate": "Sun, 29 Nov 2026 01:32:49 GMT",
+          "httpAge": "7",
           "cacheControl": "public, max-age=30"
         },
         "topNoAsks": [
           {
-            "priceU": 380000,
-            "qty": 4
-          },
-          {
             "priceU": 400000,
-            "qty": 38
+            "qty": 12
           },
           {
             "priceU": 410000,
-            "qty": 8
+            "qty": 1
           },
           {
             "priceU": 420000,
-            "qty": 8
+            "qty": 34
           },
           {
             "priceU": 430000,
+            "qty": 43
+          },
+          {
+            "priceU": 440000,
             "qty": 8
           }
         ]
@@ -3103,13 +3159,13 @@
       "detail": null,
       "diagnostic": {
         "evidenceEliminated": false,
-        "noAskLevels": 6,
-        "displayedNoContracts": 1976,
+        "noAskLevels": 4,
+        "displayedNoContracts": 1147,
         "noPriceWithinCap": true,
         "noPriceWithinCapAfterBuffer": true,
         "sourceAgeOnlyBlocked": false,
-        "quoteSourceAgeSeconds": 15.575,
-        "quoteReceiptAgeSeconds": 0.001,
+        "quoteSourceAgeSeconds": 37.376,
+        "quoteReceiptAgeSeconds": 0,
         "bookReasons": [],
         "ruleIssues": [],
         "weatherFresh": false,
@@ -3119,42 +3175,38 @@
       "evidence": null,
       "weatherConflict": false,
       "book": {
-        "asOf": "2026-11-28T20:29:59.014Z",
-        "receivedAt": "2026-11-28T20:30:14.589Z",
-        "ageSeconds": 15.575,
-        "noAsk": 0.94,
+        "asOf": "2026-11-29T01:32:12.091Z",
+        "receivedAt": "2026-11-29T01:32:49.467Z",
+        "ageSeconds": 37.376,
+        "noAsk": 0.96,
         "state": "MARKET_STATE_OPEN",
         "valid": true,
         "reasons": [],
-        "sourceAgeSeconds": 15.575,
+        "sourceAgeSeconds": 37.376,
         "transport": {
-          "requestStartedAt": "2026-11-28T20:30:14.576Z",
-          "receivedAt": "2026-11-28T20:30:14.589Z",
-          "durationMs": 13,
-          "httpDate": "Sat, 28 Nov 2026 20:30:14 GMT",
-          "httpAge": "7",
+          "requestStartedAt": "2026-11-29T01:32:49.455Z",
+          "receivedAt": "2026-11-29T01:32:49.467Z",
+          "durationMs": 12,
+          "httpDate": "Sun, 29 Nov 2026 01:32:49 GMT",
+          "httpAge": "5",
           "cacheControl": "public, max-age=30"
         },
         "topNoAsks": [
           {
-            "priceU": 940000,
-            "qty": 16
-          },
-          {
-            "priceU": 950000,
-            "qty": 100
-          },
-          {
             "priceU": 960000,
-            "qty": 83
+            "qty": 150
           },
           {
             "priceU": 970000,
-            "qty": 303
+            "qty": 33
           },
           {
             "priceU": 980000,
-            "qty": 662
+            "qty": 805
+          },
+          {
+            "priceU": 990000,
+            "qty": 159
           }
         ]
       },
@@ -3178,13 +3230,13 @@
       "detail": null,
       "diagnostic": {
         "evidenceEliminated": false,
-        "noAskLevels": 15,
-        "displayedNoContracts": 1634,
+        "noAskLevels": 22,
+        "displayedNoContracts": 1667,
         "noPriceWithinCap": true,
         "noPriceWithinCapAfterBuffer": true,
         "sourceAgeOnlyBlocked": false,
-        "quoteSourceAgeSeconds": 47.547,
-        "quoteReceiptAgeSeconds": 0,
+        "quoteSourceAgeSeconds": 9.795,
+        "quoteReceiptAgeSeconds": 0.001,
         "bookReasons": [],
         "ruleIssues": [],
         "weatherFresh": false,
@@ -3194,42 +3246,42 @@
       "evidence": null,
       "weatherConflict": false,
       "book": {
-        "asOf": "2026-11-28T20:29:27.293Z",
-        "receivedAt": "2026-11-28T20:30:14.840Z",
-        "ageSeconds": 47.547,
-        "noAsk": 0.69,
+        "asOf": "2026-11-29T01:32:39.920Z",
+        "receivedAt": "2026-11-29T01:32:49.715Z",
+        "ageSeconds": 9.795,
+        "noAsk": 0.55,
         "state": "MARKET_STATE_OPEN",
         "valid": true,
         "reasons": [],
-        "sourceAgeSeconds": 47.547,
+        "sourceAgeSeconds": 9.795,
         "transport": {
-          "requestStartedAt": "2026-11-28T20:30:14.827Z",
-          "receivedAt": "2026-11-28T20:30:14.840Z",
-          "durationMs": 13,
-          "httpDate": "Sat, 28 Nov 2026 20:30:14 GMT",
-          "httpAge": "24",
+          "requestStartedAt": "2026-11-29T01:32:49.705Z",
+          "receivedAt": "2026-11-29T01:32:49.715Z",
+          "durationMs": 10,
+          "httpDate": "Sun, 29 Nov 2026 01:32:49 GMT",
+          "httpAge": "6",
           "cacheControl": "public, max-age=30"
         },
         "topNoAsks": [
           {
-            "priceU": 690000,
+            "priceU": 550000,
             "qty": 3
           },
           {
-            "priceU": 700000,
-            "qty": 20
+            "priceU": 560000,
+            "qty": 18
           },
           {
-            "priceU": 710000,
+            "priceU": 570000,
             "qty": 8
           },
           {
-            "priceU": 720000,
-            "qty": 12
+            "priceU": 580000,
+            "qty": 22
           },
           {
-            "priceU": 730000,
-            "qty": 26
+            "priceU": 590000,
+            "qty": 28
           }
         ]
       },
@@ -3253,14 +3305,16 @@
       "detail": null,
       "diagnostic": {
         "evidenceEliminated": false,
-        "noAskLevels": 3,
-        "displayedNoContracts": 24,
-        "noPriceWithinCap": true,
-        "noPriceWithinCapAfterBuffer": true,
-        "sourceAgeOnlyBlocked": false,
-        "quoteSourceAgeSeconds": 59.481,
+        "noAskLevels": 0,
+        "displayedNoContracts": 0,
+        "noPriceWithinCap": false,
+        "noPriceWithinCapAfterBuffer": false,
+        "sourceAgeOnlyBlocked": true,
+        "quoteSourceAgeSeconds": 262.837,
         "quoteReceiptAgeSeconds": 0.001,
-        "bookReasons": [],
+        "bookReasons": [
+          "Book timestamp too old for simulation"
+        ],
         "ruleIssues": [],
         "weatherFresh": false,
         "availablePaperBudgetU": 100000000,
@@ -3269,36 +3323,25 @@
       "evidence": null,
       "weatherConflict": false,
       "book": {
-        "asOf": "2026-11-28T20:29:15.636Z",
-        "receivedAt": "2026-11-28T20:30:15.117Z",
-        "ageSeconds": 59.481,
-        "noAsk": 0.94,
+        "asOf": "2026-11-29T01:28:27.126Z",
+        "receivedAt": "2026-11-29T01:32:49.963Z",
+        "ageSeconds": 262.837,
+        "noAsk": null,
         "state": "MARKET_STATE_OPEN",
-        "valid": true,
-        "reasons": [],
-        "sourceAgeSeconds": 59.481,
+        "valid": false,
+        "reasons": [
+          "Book timestamp too old for simulation"
+        ],
+        "sourceAgeSeconds": 262.837,
         "transport": {
-          "requestStartedAt": "2026-11-28T20:30:15.077Z",
-          "receivedAt": "2026-11-28T20:30:15.117Z",
-          "durationMs": 40,
-          "httpDate": "Sat, 28 Nov 2026 20:30:15 GMT",
-          "httpAge": "11",
+          "requestStartedAt": "2026-11-29T01:32:49.954Z",
+          "receivedAt": "2026-11-29T01:32:49.963Z",
+          "durationMs": 9,
+          "httpDate": "Sun, 29 Nov 2026 01:32:49 GMT",
+          "httpAge": "29",
           "cacheControl": "public, max-age=30"
         },
-        "topNoAsks": [
-          {
-            "priceU": 940000,
-            "qty": 16
-          },
-          {
-            "priceU": 960000,
-            "qty": 4
-          },
-          {
-            "priceU": 980000,
-            "qty": 4
-          }
-        ]
+        "topNoAsks": []
       },
       "signal": null,
       "quoteCapacity": null
@@ -3320,12 +3363,12 @@
       "detail": null,
       "diagnostic": {
         "evidenceEliminated": false,
-        "noAskLevels": 4,
-        "displayedNoContracts": 64,
-        "noPriceWithinCap": true,
-        "noPriceWithinCapAfterBuffer": true,
+        "noAskLevels": 1,
+        "displayedNoContracts": 20,
+        "noPriceWithinCap": false,
+        "noPriceWithinCapAfterBuffer": false,
         "sourceAgeOnlyBlocked": true,
-        "quoteSourceAgeSeconds": 127.142,
+        "quoteSourceAgeSeconds": 120.858,
         "quoteReceiptAgeSeconds": 0,
         "bookReasons": [
           "Book timestamp too old for simulation"
@@ -3338,40 +3381,28 @@
       "evidence": null,
       "weatherConflict": false,
       "book": {
-        "asOf": "2026-11-28T20:28:08.205Z",
-        "receivedAt": "2026-11-28T20:30:15.347Z",
-        "ageSeconds": 127.142,
-        "noAsk": 0.95,
+        "asOf": "2026-11-29T01:30:49.357Z",
+        "receivedAt": "2026-11-29T01:32:50.215Z",
+        "ageSeconds": 120.858,
+        "noAsk": 0.98,
         "state": "MARKET_STATE_OPEN",
         "valid": false,
         "reasons": [
           "Book timestamp too old for simulation"
         ],
-        "sourceAgeSeconds": 127.142,
+        "sourceAgeSeconds": 120.858,
         "transport": {
-          "requestStartedAt": "2026-11-28T20:30:15.326Z",
-          "receivedAt": "2026-11-28T20:30:15.347Z",
-          "durationMs": 21,
-          "httpDate": "Sat, 28 Nov 2026 20:30:15 GMT",
-          "httpAge": "5",
+          "requestStartedAt": "2026-11-29T01:32:50.203Z",
+          "receivedAt": "2026-11-29T01:32:50.215Z",
+          "durationMs": 12,
+          "httpDate": "Sun, 29 Nov 2026 01:32:50 GMT",
+          "httpAge": "3",
           "cacheControl": "public, max-age=30"
         },
         "topNoAsks": [
           {
-            "priceU": 950000,
-            "qty": 36
-          },
-          {
-            "priceU": 960000,
-            "qty": 4
-          },
-          {
-            "priceU": 970000,
+            "priceU": 980000,
             "qty": 20
-          },
-          {
-            "priceU": 990000,
-            "qty": 4
           }
         ]
       },
@@ -3396,11 +3427,11 @@
       "diagnostic": {
         "evidenceEliminated": false,
         "noAskLevels": 14,
-        "displayedNoContracts": 2288,
+        "displayedNoContracts": 1443,
         "noPriceWithinCap": true,
         "noPriceWithinCapAfterBuffer": true,
         "sourceAgeOnlyBlocked": false,
-        "quoteSourceAgeSeconds": 36.983,
+        "quoteSourceAgeSeconds": 23.899,
         "quoteReceiptAgeSeconds": 0,
         "bookReasons": [],
         "ruleIssues": [],
@@ -3411,42 +3442,42 @@
       "evidence": null,
       "weatherConflict": false,
       "book": {
-        "asOf": "2026-11-28T20:29:38.606Z",
-        "receivedAt": "2026-11-28T20:30:15.589Z",
-        "ageSeconds": 36.983,
-        "noAsk": 0.82,
+        "asOf": "2026-11-29T01:32:26.565Z",
+        "receivedAt": "2026-11-29T01:32:50.464Z",
+        "ageSeconds": 23.899,
+        "noAsk": 0.78,
         "state": "MARKET_STATE_OPEN",
         "valid": true,
         "reasons": [],
-        "sourceAgeSeconds": 36.983,
+        "sourceAgeSeconds": 23.899,
         "transport": {
-          "requestStartedAt": "2026-11-28T20:30:15.574Z",
-          "receivedAt": "2026-11-28T20:30:15.589Z",
-          "durationMs": 15,
-          "httpDate": "Sat, 28 Nov 2026 20:30:15 GMT",
-          "httpAge": "16",
+          "requestStartedAt": "2026-11-29T01:32:50.454Z",
+          "receivedAt": "2026-11-29T01:32:50.464Z",
+          "durationMs": 10,
+          "httpDate": "Sun, 29 Nov 2026 01:32:50 GMT",
+          "httpAge": "8",
           "cacheControl": "public, max-age=30"
         },
         "topNoAsks": [
           {
-            "priceU": 820000,
-            "qty": 33
+            "priceU": 780000,
+            "qty": 17
           },
           {
-            "priceU": 830000,
+            "priceU": 790000,
+            "qty": 4
+          },
+          {
+            "priceU": 800000,
             "qty": 34
           },
           {
-            "priceU": 840000,
-            "qty": 70
+            "priceU": 810000,
+            "qty": 22
           },
           {
-            "priceU": 850000,
+            "priceU": 820000,
             "qty": 8
-          },
-          {
-            "priceU": 860000,
-            "qty": 26
           }
         ]
       },
@@ -3471,13 +3502,15 @@
       "diagnostic": {
         "evidenceEliminated": false,
         "noAskLevels": 1,
-        "displayedNoContracts": 118,
+        "displayedNoContracts": 48,
         "noPriceWithinCap": false,
         "noPriceWithinCapAfterBuffer": false,
-        "sourceAgeOnlyBlocked": false,
-        "quoteSourceAgeSeconds": 16.822,
-        "quoteReceiptAgeSeconds": 0,
-        "bookReasons": [],
+        "sourceAgeOnlyBlocked": true,
+        "quoteSourceAgeSeconds": 152.18,
+        "quoteReceiptAgeSeconds": 0.001,
+        "bookReasons": [
+          "Book timestamp too old for simulation"
+        ],
         "ruleIssues": [],
         "weatherFresh": false,
         "availablePaperBudgetU": 100000000,
@@ -3486,26 +3519,28 @@
       "evidence": null,
       "weatherConflict": false,
       "book": {
-        "asOf": "2026-11-28T20:29:59.015Z",
-        "receivedAt": "2026-11-28T20:30:15.837Z",
-        "ageSeconds": 16.822,
+        "asOf": "2026-11-29T01:30:18.535Z",
+        "receivedAt": "2026-11-29T01:32:50.715Z",
+        "ageSeconds": 152.18,
         "noAsk": 0.99,
         "state": "MARKET_STATE_OPEN",
-        "valid": true,
-        "reasons": [],
-        "sourceAgeSeconds": 16.822,
+        "valid": false,
+        "reasons": [
+          "Book timestamp too old for simulation"
+        ],
+        "sourceAgeSeconds": 152.18,
         "transport": {
-          "requestStartedAt": "2026-11-28T20:30:15.823Z",
-          "receivedAt": "2026-11-28T20:30:15.837Z",
-          "durationMs": 14,
-          "httpDate": "Sat, 28 Nov 2026 20:30:15 GMT",
-          "httpAge": "12",
+          "requestStartedAt": "2026-11-29T01:32:50.705Z",
+          "receivedAt": "2026-11-29T01:32:50.715Z",
+          "durationMs": 10,
+          "httpDate": "Sun, 29 Nov 2026 01:32:50 GMT",
+          "httpAge": "1",
           "cacheControl": "public, max-age=30"
         },
         "topNoAsks": [
           {
             "priceU": 990000,
-            "qty": 118
+            "qty": 48
           }
         ]
       },
@@ -3529,12 +3564,12 @@
       "detail": null,
       "diagnostic": {
         "evidenceEliminated": false,
-        "noAskLevels": 15,
-        "displayedNoContracts": 1060,
+        "noAskLevels": 17,
+        "displayedNoContracts": 1155,
         "noPriceWithinCap": true,
         "noPriceWithinCapAfterBuffer": true,
         "sourceAgeOnlyBlocked": false,
-        "quoteSourceAgeSeconds": 21.344,
+        "quoteSourceAgeSeconds": 82.84,
         "quoteReceiptAgeSeconds": 0,
         "bookReasons": [],
         "ruleIssues": [],
@@ -3545,41 +3580,41 @@
       "evidence": null,
       "weatherConflict": false,
       "book": {
-        "asOf": "2026-11-28T20:29:54.745Z",
-        "receivedAt": "2026-11-28T20:30:16.089Z",
-        "ageSeconds": 21.344,
-        "noAsk": 0.48,
+        "asOf": "2026-11-29T01:31:28.127Z",
+        "receivedAt": "2026-11-29T01:32:50.967Z",
+        "ageSeconds": 82.84,
+        "noAsk": 0.53,
         "state": "MARKET_STATE_OPEN",
         "valid": true,
         "reasons": [],
-        "sourceAgeSeconds": 21.344,
+        "sourceAgeSeconds": 82.84,
         "transport": {
-          "requestStartedAt": "2026-11-28T20:30:16.073Z",
-          "receivedAt": "2026-11-28T20:30:16.089Z",
-          "durationMs": 16,
-          "httpDate": "Sat, 28 Nov 2026 20:30:16 GMT",
-          "httpAge": "19",
+          "requestStartedAt": "2026-11-29T01:32:50.955Z",
+          "receivedAt": "2026-11-29T01:32:50.967Z",
+          "durationMs": 12,
+          "httpDate": "Sun, 29 Nov 2026 01:32:50 GMT",
+          "httpAge": "6",
           "cacheControl": "public, max-age=30"
         },
         "topNoAsks": [
           {
-            "priceU": 480000,
+            "priceU": 530000,
+            "qty": 20
+          },
+          {
+            "priceU": 560000,
             "qty": 3
           },
           {
-            "priceU": 490000,
-            "qty": 4
+            "priceU": 580000,
+            "qty": 24
           },
           {
-            "priceU": 500000,
-            "qty": 8
+            "priceU": 590000,
+            "qty": 43
           },
           {
-            "priceU": 510000,
-            "qty": 8
-          },
-          {
-            "priceU": 520000,
+            "priceU": 600000,
             "qty": 8
           }
         ]
@@ -3608,10 +3643,12 @@
         "displayedNoContracts": 0,
         "noPriceWithinCap": false,
         "noPriceWithinCapAfterBuffer": false,
-        "sourceAgeOnlyBlocked": false,
-        "quoteSourceAgeSeconds": 39.352,
+        "sourceAgeOnlyBlocked": true,
+        "quoteSourceAgeSeconds": 146.974,
         "quoteReceiptAgeSeconds": 0,
-        "bookReasons": [],
+        "bookReasons": [
+          "Book timestamp too old for simulation"
+        ],
         "ruleIssues": [],
         "weatherFresh": false,
         "availablePaperBudgetU": 100000000,
@@ -3620,20 +3657,22 @@
       "evidence": null,
       "weatherConflict": false,
       "book": {
-        "asOf": "2026-11-28T20:29:37.002Z",
-        "receivedAt": "2026-11-28T20:30:16.354Z",
-        "ageSeconds": 39.352,
+        "asOf": "2026-11-29T01:30:24.244Z",
+        "receivedAt": "2026-11-29T01:32:51.218Z",
+        "ageSeconds": 146.974,
         "noAsk": null,
         "state": "MARKET_STATE_OPEN",
-        "valid": true,
-        "reasons": [],
-        "sourceAgeSeconds": 39.352,
+        "valid": false,
+        "reasons": [
+          "Book timestamp too old for simulation"
+        ],
+        "sourceAgeSeconds": 146.974,
         "transport": {
-          "requestStartedAt": "2026-11-28T20:30:16.323Z",
-          "receivedAt": "2026-11-28T20:30:16.354Z",
-          "durationMs": 31,
-          "httpDate": "Sat, 28 Nov 2026 20:30:16 GMT",
-          "httpAge": "12",
+          "requestStartedAt": "2026-11-29T01:32:51.206Z",
+          "receivedAt": "2026-11-29T01:32:51.218Z",
+          "durationMs": 12,
+          "httpDate": "Sun, 29 Nov 2026 01:32:51 GMT",
+          "httpAge": "0",
           "cacheControl": "public, max-age=30"
         },
         "topNoAsks": []
@@ -3662,10 +3701,12 @@
         "displayedNoContracts": 0,
         "noPriceWithinCap": false,
         "noPriceWithinCapAfterBuffer": false,
-        "sourceAgeOnlyBlocked": false,
-        "quoteSourceAgeSeconds": 41.613,
-        "quoteReceiptAgeSeconds": 0.001,
-        "bookReasons": [],
+        "sourceAgeOnlyBlocked": true,
+        "quoteSourceAgeSeconds": 149.573,
+        "quoteReceiptAgeSeconds": 0,
+        "bookReasons": [
+          "Book timestamp too old for simulation"
+        ],
         "ruleIssues": [],
         "weatherFresh": false,
         "availablePaperBudgetU": 100000000,
@@ -3674,20 +3715,22 @@
       "evidence": null,
       "weatherConflict": false,
       "book": {
-        "asOf": "2026-11-28T20:29:35.002Z",
-        "receivedAt": "2026-11-28T20:30:16.615Z",
-        "ageSeconds": 41.613,
+        "asOf": "2026-11-29T01:30:21.894Z",
+        "receivedAt": "2026-11-29T01:32:51.467Z",
+        "ageSeconds": 149.573,
         "noAsk": null,
         "state": "MARKET_STATE_OPEN",
-        "valid": true,
-        "reasons": [],
-        "sourceAgeSeconds": 41.613,
+        "valid": false,
+        "reasons": [
+          "Book timestamp too old for simulation"
+        ],
+        "sourceAgeSeconds": 149.573,
         "transport": {
-          "requestStartedAt": "2026-11-28T20:30:16.573Z",
-          "receivedAt": "2026-11-28T20:30:16.615Z",
-          "durationMs": 42,
-          "httpDate": "Sat, 28 Nov 2026 20:30:16 GMT",
-          "httpAge": "7",
+          "requestStartedAt": "2026-11-29T01:32:51.457Z",
+          "receivedAt": "2026-11-29T01:32:51.467Z",
+          "durationMs": 10,
+          "httpDate": "Sun, 29 Nov 2026 01:32:51 GMT",
+          "httpAge": "24",
           "cacheControl": "public, max-age=30"
         },
         "topNoAsks": []
@@ -3713,12 +3756,12 @@
       "diagnostic": {
         "evidenceEliminated": false,
         "noAskLevels": 1,
-        "displayedNoContracts": 14,
+        "displayedNoContracts": 62,
         "noPriceWithinCap": false,
         "noPriceWithinCapAfterBuffer": false,
         "sourceAgeOnlyBlocked": false,
-        "quoteSourceAgeSeconds": 46.831,
-        "quoteReceiptAgeSeconds": 0,
+        "quoteSourceAgeSeconds": 36.569,
+        "quoteReceiptAgeSeconds": 0.001,
         "bookReasons": [],
         "ruleIssues": [],
         "weatherFresh": false,
@@ -3728,26 +3771,26 @@
       "evidence": null,
       "weatherConflict": false,
       "book": {
-        "asOf": "2026-11-28T20:29:30.007Z",
-        "receivedAt": "2026-11-28T20:30:16.838Z",
-        "ageSeconds": 46.831,
+        "asOf": "2026-11-29T01:32:15.148Z",
+        "receivedAt": "2026-11-29T01:32:51.717Z",
+        "ageSeconds": 36.569,
         "noAsk": 0.99,
         "state": "MARKET_STATE_OPEN",
         "valid": true,
         "reasons": [],
-        "sourceAgeSeconds": 46.831,
+        "sourceAgeSeconds": 36.569,
         "transport": {
-          "requestStartedAt": "2026-11-28T20:30:16.823Z",
-          "receivedAt": "2026-11-28T20:30:16.838Z",
-          "durationMs": 15,
-          "httpDate": "Sat, 28 Nov 2026 20:30:16 GMT",
-          "httpAge": "19",
+          "requestStartedAt": "2026-11-29T01:32:51.707Z",
+          "receivedAt": "2026-11-29T01:32:51.717Z",
+          "durationMs": 10,
+          "httpDate": "Sun, 29 Nov 2026 01:32:51 GMT",
+          "httpAge": "1",
           "cacheControl": "public, max-age=30"
         },
         "topNoAsks": [
           {
             "priceU": 990000,
-            "qty": 14
+            "qty": 62
           }
         ]
       },
@@ -3775,10 +3818,12 @@
         "displayedNoContracts": 0,
         "noPriceWithinCap": false,
         "noPriceWithinCapAfterBuffer": false,
-        "sourceAgeOnlyBlocked": false,
-        "quoteSourceAgeSeconds": 18.071,
+        "sourceAgeOnlyBlocked": true,
+        "quoteSourceAgeSeconds": 235.502,
         "quoteReceiptAgeSeconds": 0,
-        "bookReasons": [],
+        "bookReasons": [
+          "Book timestamp too old for simulation"
+        ],
         "ruleIssues": [],
         "weatherFresh": false,
         "availablePaperBudgetU": 100000000,
@@ -3787,20 +3832,22 @@
       "evidence": null,
       "weatherConflict": false,
       "book": {
-        "asOf": "2026-11-28T20:29:59.016Z",
-        "receivedAt": "2026-11-28T20:30:17.087Z",
-        "ageSeconds": 18.071,
+        "asOf": "2026-11-29T01:28:56.465Z",
+        "receivedAt": "2026-11-29T01:32:51.967Z",
+        "ageSeconds": 235.502,
         "noAsk": null,
         "state": "MARKET_STATE_OPEN",
-        "valid": true,
-        "reasons": [],
-        "sourceAgeSeconds": 18.071,
+        "valid": false,
+        "reasons": [
+          "Book timestamp too old for simulation"
+        ],
+        "sourceAgeSeconds": 235.502,
         "transport": {
-          "requestStartedAt": "2026-11-28T20:30:17.073Z",
-          "receivedAt": "2026-11-28T20:30:17.087Z",
-          "durationMs": 14,
-          "httpDate": "Sat, 28 Nov 2026 20:30:17 GMT",
-          "httpAge": "15",
+          "requestStartedAt": "2026-11-29T01:32:51.957Z",
+          "receivedAt": "2026-11-29T01:32:51.967Z",
+          "durationMs": 10,
+          "httpDate": "Sun, 29 Nov 2026 01:32:51 GMT",
+          "httpAge": "4",
           "cacheControl": "public, max-age=30"
         },
         "topNoAsks": []
@@ -3825,13 +3872,13 @@
       "detail": null,
       "diagnostic": {
         "evidenceEliminated": false,
-        "noAskLevels": 3,
-        "displayedNoContracts": 50,
-        "noPriceWithinCap": true,
-        "noPriceWithinCapAfterBuffer": true,
+        "noAskLevels": 1,
+        "displayedNoContracts": 15,
+        "noPriceWithinCap": false,
+        "noPriceWithinCapAfterBuffer": false,
         "sourceAgeOnlyBlocked": false,
-        "quoteSourceAgeSeconds": 73.166,
-        "quoteReceiptAgeSeconds": 0,
+        "quoteSourceAgeSeconds": 77.029,
+        "quoteReceiptAgeSeconds": 0.001,
         "bookReasons": [],
         "ruleIssues": [],
         "weatherFresh": false,
@@ -3841,31 +3888,23 @@
       "evidence": null,
       "weatherConflict": false,
       "book": {
-        "asOf": "2026-11-28T20:29:04.171Z",
-        "receivedAt": "2026-11-28T20:30:17.337Z",
-        "ageSeconds": 73.166,
-        "noAsk": 0.96,
+        "asOf": "2026-11-29T01:31:35.188Z",
+        "receivedAt": "2026-11-29T01:32:52.217Z",
+        "ageSeconds": 77.029,
+        "noAsk": 0.99,
         "state": "MARKET_STATE_OPEN",
         "valid": true,
         "reasons": [],
-        "sourceAgeSeconds": 73.166,
+        "sourceAgeSeconds": 77.029,
         "transport": {
-          "requestStartedAt": "2026-11-28T20:30:17.323Z",
-          "receivedAt": "2026-11-28T20:30:17.337Z",
-          "durationMs": 14,
-          "httpDate": "Sat, 28 Nov 2026 20:30:17 GMT",
-          "httpAge": "26",
+          "requestStartedAt": "2026-11-29T01:32:52.207Z",
+          "receivedAt": "2026-11-29T01:32:52.217Z",
+          "durationMs": 10,
+          "httpDate": "Sun, 29 Nov 2026 01:32:52 GMT",
+          "httpAge": "11",
           "cacheControl": "public, max-age=30"
         },
         "topNoAsks": [
-          {
-            "priceU": 960000,
-            "qty": 1
-          },
-          {
-            "priceU": 970000,
-            "qty": 34
-          },
           {
             "priceU": 990000,
             "qty": 15
@@ -3897,8 +3936,8 @@
         "noPriceWithinCap": false,
         "noPriceWithinCapAfterBuffer": false,
         "sourceAgeOnlyBlocked": false,
-        "quoteSourceAgeSeconds": 37.889,
-        "quoteReceiptAgeSeconds": 0,
+        "quoteSourceAgeSeconds": 46.036,
+        "quoteReceiptAgeSeconds": 0.001,
         "bookReasons": [],
         "ruleIssues": [],
         "weatherFresh": false,
@@ -3908,20 +3947,20 @@
       "evidence": null,
       "weatherConflict": false,
       "book": {
-        "asOf": "2026-11-28T20:29:39.714Z",
-        "receivedAt": "2026-11-28T20:30:17.603Z",
-        "ageSeconds": 37.889,
+        "asOf": "2026-11-29T01:32:06.431Z",
+        "receivedAt": "2026-11-29T01:32:52.467Z",
+        "ageSeconds": 46.036,
         "noAsk": null,
         "state": "MARKET_STATE_OPEN",
         "valid": true,
         "reasons": [],
-        "sourceAgeSeconds": 37.889,
+        "sourceAgeSeconds": 46.036,
         "transport": {
-          "requestStartedAt": "2026-11-28T20:30:17.572Z",
-          "receivedAt": "2026-11-28T20:30:17.603Z",
-          "durationMs": 31,
-          "httpDate": "Sat, 28 Nov 2026 20:30:17 GMT",
-          "httpAge": "13",
+          "requestStartedAt": "2026-11-29T01:32:52.456Z",
+          "receivedAt": "2026-11-29T01:32:52.467Z",
+          "durationMs": 11,
+          "httpDate": "Sun, 29 Nov 2026 01:32:52 GMT",
+          "httpAge": "17",
           "cacheControl": "public, max-age=30"
         },
         "topNoAsks": []
@@ -3950,10 +3989,12 @@
         "displayedNoContracts": 0,
         "noPriceWithinCap": false,
         "noPriceWithinCapAfterBuffer": false,
-        "sourceAgeOnlyBlocked": false,
-        "quoteSourceAgeSeconds": 43.852,
-        "quoteReceiptAgeSeconds": 0,
-        "bookReasons": [],
+        "sourceAgeOnlyBlocked": true,
+        "quoteSourceAgeSeconds": 151.441,
+        "quoteReceiptAgeSeconds": 0.001,
+        "bookReasons": [
+          "Book timestamp too old for simulation"
+        ],
         "ruleIssues": [],
         "weatherFresh": false,
         "availablePaperBudgetU": 100000000,
@@ -3962,20 +4003,22 @@
       "evidence": null,
       "weatherConflict": false,
       "book": {
-        "asOf": "2026-11-28T20:29:34.002Z",
-        "receivedAt": "2026-11-28T20:30:17.854Z",
-        "ageSeconds": 43.852,
+        "asOf": "2026-11-29T01:30:21.275Z",
+        "receivedAt": "2026-11-29T01:32:52.716Z",
+        "ageSeconds": 151.441,
         "noAsk": null,
         "state": "MARKET_STATE_OPEN",
-        "valid": true,
-        "reasons": [],
-        "sourceAgeSeconds": 43.852,
+        "valid": false,
+        "reasons": [
+          "Book timestamp too old for simulation"
+        ],
+        "sourceAgeSeconds": 151.441,
         "transport": {
-          "requestStartedAt": "2026-11-28T20:30:17.822Z",
-          "receivedAt": "2026-11-28T20:30:17.854Z",
-          "durationMs": 32,
-          "httpDate": "Sat, 28 Nov 2026 20:30:17 GMT",
-          "httpAge": "12",
+          "requestStartedAt": "2026-11-29T01:32:52.706Z",
+          "receivedAt": "2026-11-29T01:32:52.716Z",
+          "durationMs": 10,
+          "httpDate": "Sun, 29 Nov 2026 01:32:52 GMT",
+          "httpAge": "15",
           "cacheControl": "public, max-age=30"
         },
         "topNoAsks": []
@@ -4004,10 +4047,12 @@
         "displayedNoContracts": 0,
         "noPriceWithinCap": false,
         "noPriceWithinCapAfterBuffer": false,
-        "sourceAgeOnlyBlocked": false,
-        "quoteSourceAgeSeconds": 47.083,
-        "quoteReceiptAgeSeconds": 0,
-        "bookReasons": [],
+        "sourceAgeOnlyBlocked": true,
+        "quoteSourceAgeSeconds": 139.737,
+        "quoteReceiptAgeSeconds": 0.001,
+        "bookReasons": [
+          "Book timestamp too old for simulation"
+        ],
         "ruleIssues": [],
         "weatherFresh": false,
         "availablePaperBudgetU": 100000000,
@@ -4016,20 +4061,22 @@
       "evidence": null,
       "weatherConflict": false,
       "book": {
-        "asOf": "2026-11-28T20:29:31.002Z",
-        "receivedAt": "2026-11-28T20:30:18.085Z",
-        "ageSeconds": 47.083,
+        "asOf": "2026-11-29T01:30:33.229Z",
+        "receivedAt": "2026-11-29T01:32:52.966Z",
+        "ageSeconds": 139.737,
         "noAsk": null,
         "state": "MARKET_STATE_OPEN",
-        "valid": true,
-        "reasons": [],
-        "sourceAgeSeconds": 47.083,
+        "valid": false,
+        "reasons": [
+          "Book timestamp too old for simulation"
+        ],
+        "sourceAgeSeconds": 139.737,
         "transport": {
-          "requestStartedAt": "2026-11-28T20:30:18.070Z",
-          "receivedAt": "2026-11-28T20:30:18.085Z",
-          "durationMs": 15,
-          "httpDate": "Sat, 28 Nov 2026 20:30:18 GMT",
-          "httpAge": "29",
+          "requestStartedAt": "2026-11-29T01:32:52.956Z",
+          "receivedAt": "2026-11-29T01:32:52.966Z",
+          "durationMs": 10,
+          "httpDate": "Sun, 29 Nov 2026 01:32:52 GMT",
+          "httpAge": "0",
           "cacheControl": "public, max-age=30"
         },
         "topNoAsks": []
@@ -4054,12 +4101,12 @@
       "detail": null,
       "diagnostic": {
         "evidenceEliminated": false,
-        "noAskLevels": 3,
-        "displayedNoContracts": 2140,
+        "noAskLevels": 5,
+        "displayedNoContracts": 1864,
         "noPriceWithinCap": true,
-        "noPriceWithinCapAfterBuffer": false,
+        "noPriceWithinCapAfterBuffer": true,
         "sourceAgeOnlyBlocked": false,
-        "quoteSourceAgeSeconds": 15.038,
+        "quoteSourceAgeSeconds": 41.138,
         "quoteReceiptAgeSeconds": 0,
         "bookReasons": [],
         "ruleIssues": [],
@@ -4070,34 +4117,42 @@
       "evidence": null,
       "weatherConflict": false,
       "book": {
-        "asOf": "2026-11-28T20:30:03.296Z",
-        "receivedAt": "2026-11-28T20:30:18.334Z",
-        "ageSeconds": 15.038,
-        "noAsk": 0.97,
+        "asOf": "2026-11-29T01:32:12.078Z",
+        "receivedAt": "2026-11-29T01:32:53.216Z",
+        "ageSeconds": 41.138,
+        "noAsk": 0.95,
         "state": "MARKET_STATE_OPEN",
         "valid": true,
         "reasons": [],
-        "sourceAgeSeconds": 15.038,
+        "sourceAgeSeconds": 41.138,
         "transport": {
-          "requestStartedAt": "2026-11-28T20:30:18.319Z",
-          "receivedAt": "2026-11-28T20:30:18.334Z",
-          "durationMs": 15,
-          "httpDate": "Sat, 28 Nov 2026 20:30:18 GMT",
-          "httpAge": "11",
+          "requestStartedAt": "2026-11-29T01:32:53.206Z",
+          "receivedAt": "2026-11-29T01:32:53.216Z",
+          "durationMs": 10,
+          "httpDate": "Sun, 29 Nov 2026 01:32:53 GMT",
+          "httpAge": "15",
           "cacheControl": "public, max-age=30"
         },
         "topNoAsks": [
           {
-            "priceU": 970000,
+            "priceU": 950000,
+            "qty": 129
+          },
+          {
+            "priceU": 960000,
             "qty": 42
           },
           {
+            "priceU": 970000,
+            "qty": 143
+          },
+          {
             "priceU": 980000,
-            "qty": 70
+            "qty": 645
           },
           {
             "priceU": 990000,
-            "qty": 2028
+            "qty": 905
           }
         ]
       },
@@ -4126,7 +4181,7 @@
         "noPriceWithinCap": false,
         "noPriceWithinCapAfterBuffer": false,
         "sourceAgeOnlyBlocked": false,
-        "quoteSourceAgeSeconds": 34.581,
+        "quoteSourceAgeSeconds": 26.265,
         "quoteReceiptAgeSeconds": 0.001,
         "bookReasons": [],
         "ruleIssues": [],
@@ -4137,20 +4192,20 @@
       "evidence": null,
       "weatherConflict": false,
       "book": {
-        "asOf": "2026-11-28T20:29:44.003Z",
-        "receivedAt": "2026-11-28T20:30:18.584Z",
-        "ageSeconds": 34.581,
+        "asOf": "2026-11-29T01:32:27.202Z",
+        "receivedAt": "2026-11-29T01:32:53.467Z",
+        "ageSeconds": 26.265,
         "noAsk": 0.99,
         "state": "MARKET_STATE_OPEN",
         "valid": true,
         "reasons": [],
-        "sourceAgeSeconds": 34.581,
+        "sourceAgeSeconds": 26.265,
         "transport": {
-          "requestStartedAt": "2026-11-28T20:30:18.569Z",
-          "receivedAt": "2026-11-28T20:30:18.584Z",
-          "durationMs": 15,
-          "httpDate": "Sat, 28 Nov 2026 20:30:18 GMT",
-          "httpAge": "23",
+          "requestStartedAt": "2026-11-29T01:32:53.456Z",
+          "receivedAt": "2026-11-29T01:32:53.467Z",
+          "durationMs": 11,
+          "httpDate": "Sun, 29 Nov 2026 01:32:53 GMT",
+          "httpAge": "7",
           "cacheControl": "public, max-age=30"
         },
         "topNoAsks": [
@@ -4171,7 +4226,7 @@
     "Fee schedule review overdue; observations continue but paper entries paused"
   ],
   "discovery": {
-    "at": "2026-11-28T20:27:04.462Z",
+    "at": "2026-11-29T01:29:37.755Z",
     "ok": true,
     "complete": true,
     "eventCount": 18,
@@ -4397,86 +4452,83 @@
   "sourceChecks": {
     "aviation": {
       "ok": true,
-      "checkedAt": "2026-11-28T20:29:03.283Z",
+      "checkedAt": "2026-11-29T01:31:36.485Z",
       "evidenceIds": [
-        "21ee53437fbafec289f3d96fc5f01f54240ab8c8a481a17af4bcbe2699e64fba",
-        "61784447a82fe6b24ca94cd04077b01b0237a0d8f13010abec3ac747a909e6c6",
-        "a86b18618980458673819cabb275104ae95461a0528846a426c1cca3ae94650c",
-        "f113228345a7989e0cd5c3a587fb4d895b984512405005435b30c512d92f9ef8",
-        "5c0699a413797bed3e544009a51ccb47a0acbb1ad0c35882a8a573f222c20e8f",
-        "0668799af215cd91f3ced2d5bfac7da2ab61585b287828dd489d9d1451509944",
-        "99f97252783639c322ad8ea1c3386803bd038bc37c6791dce09f44002026b347",
-        "35ef8c32ad47a21e731a3d9326efc628d41d1452e0914213f89861037b815f80",
-        "f429b6955c37d0d466dc6172af1ad35f0b9208c60ac91c0004dbdd60e798b108",
-        "90b6debdf822728578db87fa69254c62e1db30156c1a2198921a5f0ec1f7a36b",
-        "1ad25c6cd9ec96d13cb5f490b9bf9c6de858d693b27a03a2edee2a90efce25eb",
-        "d450d57a9eec32d8e13ce15273ef765e831a5d023a68635bb7697e6dc5e8353c",
-        "ef3824c7cba87c34c80460fe4c68b3ad3db29f4ce30a9987ec78c892bca733e3",
-        "8bf54ef54639877f5689f5e4dbc5b9793f02a8fee26ace430a35f42a98c0d970",
-        "4c2af911de6b50dbc3282e6b7cc5cd9866552b4dae8eb4afd40c21811948bea0",
-        "ccb1a607df3b4eb44bb2e3158325552e1dc35e844a1beb1e084c01b0de321e09",
-        "9816f41d84cb2fc8661b1ceb3b6009254b0cabf2a4e17841e50a0c3e8003092b",
-        "2d50f6bd0525aa8bfc170d13caf8fd900e1ce7f0ad1bb4fe5d689c2fd5709c5a"
+        "cc8f79f664662145b2cd70b6c8770107f5f47de54cb26a72c531517774c96d4d",
+        "6b4164622db8c1880d534e4d52efe1de04e2afaf9e1447f63ff2562a99023184",
+        "e36d9fb233d26d1ce84dfa3971db7e0ee6c244383904d3faafac0767be875316",
+        "48b95553668b87268c90c59a49b0a9ebfd78d9cbc1943ae7bc62bab47bec3ecb",
+        "a089122e06a4fc3a9c9408194ce707423a2e4acd12956e80258f44c4dfac9f6f",
+        "fe4d0e654973855ae76e206857642773149831b07109b5fadf74f153875d7af0",
+        "338d30449112bccc5f19835088fe03f120df705a3281b621a655d5d841608661",
+        "5504b2031fe3843f9647b4d27d0c7bb227e903462df0025173df9dda9dde5bbb",
+        "5d7f8f4753359f6578136fca4ef40cdc3fd1c2fd6373cb62b8fa73f1f6ca44e9",
+        "c5803682d1f6b3f0745a9902b69bb155a1562cd46321846ac9297b892d0a942e",
+        "3ac66aac79027dae5d112dd209f5a62a1746d9d53123d2e9a7328b0bee2696ac",
+        "1e537841365c94368aef798d27ac7f7beab63dcb79afffee0d9b17213e5098f2",
+        "86e5697d68d481037e237243b39e06fe989be22e6fe39361e1885982250bcc45",
+        "5e45501b5723d0db690937eb8bb14f6dcf941ab2d454d386996d841ed9713c08",
+        "efdda9c3619a8b88d2c07775e7b5996810f73727820801df80243f0ec5b89dda"
       ],
-      "records": 18,
+      "records": 15,
       "via": "shared observation collector"
     },
     "cli:KNYC": {
       "ok": true,
-      "checkedAt": "2026-11-28T20:29:03.220Z",
+      "checkedAt": "2026-11-29T01:31:36.710Z",
       "evidenceIds": [
-        "3a36867f6f10cb76d1e03723b06aea2256dcbf62ad582ff76b148f41e8442174",
         "452eaf626b09c12ea961e0cf1f0a03764546dd37b20adb37145cf4bc6a76062b",
         "5e127409673ec91fcb28af8b8486ca85aff159f196626a0784a2e26c846cc195",
-        "bc69708447920599dc35bf5d5f6749ee47e4ce7ce80a28b9f030518b2ed1cc1c"
+        "bc69708447920599dc35bf5d5f6749ee47e4ce7ce80a28b9f030518b2ed1cc1c",
+        "8e393558cddef32762e2283bb721c72c0197714313de00d7ac81f75efec40616"
       ],
       "records": 4,
       "via": "shared observation collector"
     },
     "cli:KMIA": {
       "ok": true,
-      "checkedAt": "2026-11-28T20:29:03.373Z",
+      "checkedAt": "2026-11-29T01:31:36.904Z",
       "evidenceIds": [
-        "ddf87f30810a6c7e7aac1abfe136b08e0a8a0d095e95c3f5faf598255151b166",
         "0262e42c83a31c38f962795697ab9d85a33fbcead42efe28f56510d725f4c6bd",
         "a1e68e4c2577da491ea3454f4f4b6713f4c61c861fc284466492cfeba0d99756",
-        "807884e0dd9d20065fa24c1429aee54b8675549adab8783a369d99aa830e3742"
+        "807884e0dd9d20065fa24c1429aee54b8675549adab8783a369d99aa830e3742",
+        "1f208683c8b3e99d71fb2c015943df46b5dea82ac8c3d160f242bb0fd8760052"
       ],
       "records": 4,
       "via": "shared observation collector"
     },
     "cli:KMDW": {
       "ok": true,
-      "checkedAt": "2026-11-28T20:29:03.638Z",
+      "checkedAt": "2026-11-29T01:31:37.128Z",
       "evidenceIds": [
-        "c71d9c04f375af25adff71557169fa1fccbe320345f288e95c56365a9f979780",
         "0ec21b3289b21383e8262a4e8146a6b58150b0354976c620637cca5ddff45ba0",
         "b58dffa19e936b4365ece753a87b62db25736ce8d7cbe9f5fbc312aae3dafffa",
-        "2162f68a05ed1c5f5edec66f99781db36e271b1319afbc0b9161839c2bb636ba"
+        "2162f68a05ed1c5f5edec66f99781db36e271b1319afbc0b9161839c2bb636ba",
+        "f7287527471a202eb31dd7ac61ecf15738d1df0e6d9f5ee33be4e3d974296aac"
       ],
       "records": 4,
       "via": "shared observation collector"
     },
     "cli:KLAX": {
       "ok": true,
-      "checkedAt": "2026-11-28T20:29:03.881Z",
+      "checkedAt": "2026-11-29T01:31:38.144Z",
       "evidenceIds": [
-        "f1ee29aae8167ca4f80f3d62defbae352ddafe93cdd51e83894b077d62c92a98",
         "ff42b07d46021af9fa3313c390dd9619b9494e5261ddc0bff2b5dadc1b67a132",
         "e6c7f8eefdb0f5fe215930242b3589b0f25a00871f24f4519a4f05ec5625f272",
-        "975fceffc7181d73ed06621298df2b26d400329ac4c65cf22ba742b3dfa8119b"
+        "975fceffc7181d73ed06621298df2b26d400329ac4c65cf22ba742b3dfa8119b",
+        "f2a929cc68961227653c9e21919c04f4890c21efaa92d658fa664795308d4594"
       ],
       "records": 4,
       "via": "shared observation collector"
     },
     "cli:KSFO": {
       "ok": true,
-      "checkedAt": "2026-11-28T20:29:04.121Z",
+      "checkedAt": "2026-11-29T01:31:37.630Z",
       "evidenceIds": [
         "cdcefb15ac4e52e5092b198aa6d1f25ed2f7eec1481dc2c74c15b9cc481644ef",
-        "d0386a53b23958de31ebffc6c50415146af9f467ddc8ab652948f92c7bef9883",
         "227e2fefb41d5e91fbd842be5866bbfece5b5a10503627291a4de6032c278336",
-        "a1a590af8f642d8725e555f08fdbd085fc65767af1d97eec225bf8593eb01189"
+        "a1a590af8f642d8725e555f08fdbd085fc65767af1d97eec225bf8593eb01189",
+        "95ac5efd99c509aabcc87b983eaff39c313f295377e07fad76ab042eb45b3f08"
       ],
       "records": 4,
       "via": "shared observation collector"
@@ -4484,24 +4536,24 @@
   },
   "researchDiagnostics": {
     "version": "1.1.0",
-    "since": "2026-11-28T03:44:33.843Z",
-    "observations": 720,
+    "since": "2026-11-29T01:29:38.912Z",
+    "observations": 240,
     "statusCounts": {
-      "FEE_REVIEW_REQUIRED": 720
+      "FEE_REVIEW_REQUIRED": 240
     },
-    "eliminatedChecks": 60,
-    "eliminatedWithoutNoAsks": 60,
-    "sourceAgeOnlyBlocks": 411
+    "eliminatedChecks": 40,
+    "eliminatedWithoutNoAsks": 40,
+    "sourceAgeOnlyBlocks": 114
   },
   "sampling": {
     "since": "2026-09-22T23:36:20.036Z",
-    "cycles": 9170,
-    "gapCount": 9170,
-    "totalGapSeconds": 5777944.631999955,
+    "cycles": 9174,
+    "gapCount": 9174,
+    "totalGapSeconds": 5796098.013999954,
     "maxGapSeconds": 75294.17,
-    "gapsOver180": 2292,
-    "gapsOver300": 2232
+    "gapsOver180": 2293,
+    "gapsOver300": 2233
   },
-  "lastCycleGapSeconds": 60.014,
+  "lastCycleGapSeconds": 60.004,
   "caveat": "Hypothetical fills and conditional returns only. Published evidence can be corrected. Book liquidity may disappear. CLI check is not exchange settlement."
 }
