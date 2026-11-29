@@ -43,7 +43,7 @@ test('API fee promotion expires at the Eastern boundary; rebates never discount 
 test('prospective variants begin empty without copying legacy wins and keep separate accounts', () => {
   const old = {market: 'old-win', pnl: 100, status: 'SETTLED'}, state = {trades: [old]};
   Experiments.initialize(state, cfg, iso(now));
-  assert.equal(Object.keys(state.experiments.variants).length, 16);
+  assert.equal(Object.keys(state.experiments.variants).length, 18);
   assert.ok(Object.values(state.experiments.variants).every(v => !v.trades.length));
   const trade = {side: 'UP', quantity: 10, totalCost: 3, fees: .1, fills: [{price: .28, quantity: 10}], edge: .2};
   const first = [{id: 'har-5', decision: {candidate: trade}}], later = [{...first[0]}];
@@ -276,4 +276,37 @@ test('matched five-minute buys use both directions, depth and costs at confirmat
     const summary = Experiments.summary(state, cfg).variants.find(v => v.id === inv.strategyId);
     assert.equal(summary.extraTwoCentPnl, inv.pnl - .02 * inv.quantity);
   }
+});
+test('60-second Bitcoin comparison blends current two-sided odds and still buys at confirmed executable prices', () => {
+  const m = {...fixture().markets[0], horizon: '15m', feeCoefficient: .0695};
+  const state = {trades: []}, terms = Fees.terms(cfg.feePolicy, now);
+  const ledger = Experiments.initialize(state, cfg, iso(now)).variants;
+  const blend = 'btc-15m-odds-blend', control = 'btc-15m-odds-control';
+  const book = (bid, ask) => ({...m.book, bids: [{price: bid, quantity: 10}], asks: [{price: ask, quantity: 10}]});
+  const quotes = (at, up, b) => experimentQuotes(m, at, up, b).filter(d => [blend, control].includes(d.id));
+  const arm = (rows, id) => rows.find(r => r.id === id);
+  const enter = (first, later) => Experiments.enter(state, m, first, later, now + 2500, cfg, iso(now), terms);
+  assert.equal(ledger[control].startedAt, ledger[blend].startedAt);
+  const early = quotes(now - 1, .85, book(.44, .50));
+  const initial = quotes(now, .85, book(.44, .50));
+  const changed = quotes(now + 2500, .70, book(.45, .55));
+  assert.ok(arm(changed, control).decision.candidate);
+  assert.equal(arm(changed, blend).decision.candidate, null);
+  assert.equal(arm(quotes(now, .85, {...m.book, bids: []}), blend).decision.candidate, null);
+  assert.equal(arm(quotes(now, .85, {...m.book, usable: false}), blend).decision.candidate, null);
+  assert.equal(arm(quotes(now, .10, book(.45, .55)), blend).decision.candidate.side, 'DOWN');
+  assert.equal(enter(early, initial).length, 0);
+  assert.deepEqual(enter(initial, changed).map(e => e.strategyId), [control]);
+  const confirmed = quotes(now + 2500, .82, book(.48, .52));
+  assert.deepEqual(enter(initial, confirmed).map(e => e.strategyId), [blend]);
+  const t = ledger[blend].trades[0];
+  assert.ok(Math.abs(t.initialPricingInputs.midpoint - .47) < 1e-10);
+  assert.equal(t.confirmedPricingInputs.midpoint, .50);
+  assert.equal(t.confirmedPricingInputs.harPUp, .82);
+  assert.ok(Math.abs(t.probabilityAtExecution - .66) < 1e-10);
+  assert.equal(t.averagePrice, .52);
+  assert.ok(t.totalCost > t.quantity * t.averagePrice);
+  assert.equal(enter(initial, confirmed).length, 0);
+  Experiments.settle(state, {...m, result: 1}, iso(now + 120000));
+  assert.equal(t.pnl, t.quantity - t.totalCost);
 });

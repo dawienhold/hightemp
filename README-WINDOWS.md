@@ -39,7 +39,7 @@ paper test and any Robinhood code. Existing local files are preserved on restart
 and when updating the downloaded code. Nothing is automatically pushed online.
 
 Inside that folder, `docs\data\crypto\ledger.json` contains paper trades and
-`experiments.json` contains the nine all-market comparisons and the seven focused accounts below. The dashboard
+`experiments.json` contains the nine all-market comparisons and the focused accounts below. The dashboard
 also exports the main ledger as CSV. Keep the whole folder if backing up results.
 `desktop-session.json` is a local control file; do not post or share it.
 
@@ -54,12 +54,15 @@ The screen may turn off. No startup task or Windows setting is changed by these
 launchers. Start it again after rebooting. Automatic startup can be added after
 the manual paper test is stable.
 
-## Focused paper tests in version 0.5.0
+## Focused paper tests
 
-The dashboard shows three **Bitcoin 15-minute entry tests** using the HAR model.
+The dashboard shows **Bitcoin 15-minute entry tests** using the HAR model.
 Two use 5¢ and 8¢ minimum estimated edge from the opening. The third uses 5¢
 and waits until at least 60 seconds after the contract opens to accept a fresh
-signal. A qualifying later quote is required in all three cases.
+signal. Version 0.5.1 adds two accounts starting on the same scan. Both use the
+60-second delay and a 5¢ threshold. One uses HAR alone and the other averages
+HAR and the midpoint between the best UP bid and ask with equal weights.
+Both recheck the signal and simulate buying at the available prices after costs.
 
 **Five-minute forward and inverse tests** follow the original 2¢ HAR signal,
 with a matched pair for Bitcoin and a separate pair for Ethereum. Each pair
@@ -70,7 +73,7 @@ modeled fees and the reserve, drawdown and P&L at an extra 2¢ per contract.
 
 The new rows start empty on the first collection with the updated code. The
 original account and nine comparisons keep their history. After upgrading,
-check the dashboard for version 0.5.0 and the two tables above.
+check the dashboard for version 0.5.1 and the two tables above.
 
 ## Updating or troubleshooting
 

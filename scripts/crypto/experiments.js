@@ -5,8 +5,10 @@ const COHORT = 'prospective-refreshed-api-v1';
 const bitcoinTests = [
   {id: 'btc-15m-har-5', minimumEdge: .05},
   {id: 'btc-15m-har-5-after-60s', minimumEdge: .05, delaySeconds: 60},
-  {id: 'btc-15m-har-8', minimumEdge: .08}
-].map(d => ({...d, model: 'har', asset: 'btc', horizon: '15m', group: 'bitcoin15'}));
+  {id: 'btc-15m-har-8', minimumEdge: .08},
+  {id: 'btc-15m-odds-control', minimumEdge: .05, delaySeconds: 60, label: 'Model only (comparison)'},
+  {id: 'btc-15m-odds-blend', minimumEdge: .05, delaySeconds: 60, model: 'har-midpoint', label: '50/50 model and market'}
+].map(d => ({model: 'har', ...d, asset: 'btc', horizon: '15m', group: 'bitcoin15'}));
 const sidePairs = ['btc', 'eth'].flatMap(asset => ['forward', 'inverse'].map(direction => ({
   id: asset + '-5m-har-2-' + direction, model: 'har', asset, horizon: '5m', group: 'paired5', direction, minimumEdge: .02
 })));
@@ -46,6 +48,14 @@ function pairedQuotes(m, book, original, cfg) {
   const skipped = wait('Both sides need executable depth at equal size after fees and the reserve');
   return {forward: skipped, inverse: skipped};
 }
+// Both inputs are UP probabilities. Subsequent fill pricing still walks the executable book.
+function blendWithMidpoint(har, book) {
+  const bid = book?.bids?.[0]?.price, ask = book?.asks?.[0]?.price;
+  if (!book?.usable || !Number.isFinite(har?.pUp) || har.pUp < 0 || har.pUp > 1 ||
+      !Number.isFinite(bid) || !Number.isFinite(ask) || !(0 < bid && bid < ask && ask < 1)) return null;
+  const midpoint = (bid + ask) / 2, pUp = (har.pUp + midpoint) / 2;
+  return {...har, pUp, pDown: 1 - pUp, inputs: {harPUp: har.pUp, yesBid: bid, yesAsk: ask, midpoint, pUp}};
+}
 function decisions(m, book, values, model, now, cfg) {
   const result = [], signals = new Map();
   let pair;
@@ -53,7 +63,10 @@ function decisions(m, book, values, model, now, cfg) {
     if (d.asset && (d.asset !== m.asset || d.horizon !== m.horizon)) continue;
     const key = d.model + '-' + d.minimumEdge;
     const rule = {...cfg, minimumEdge: d.minimumEdge};
-    if (!signals.has(key)) signals.set(key, C.decision(m, book, values[d.model], model, now, rule));
+    const blended = d.model === 'har-midpoint';
+    const valuation = blended ? blendWithMidpoint(values.har, book) : values[d.model];
+    if (!signals.has(key)) signals.set(key, blended && !valuation ? wait('Fresh HAR odds and a two-sided quote are required') :
+      C.decision(m, book, valuation, model, now, rule));
     const signal = signals.get(key);
     let decision = signal;
     if (d.delaySeconds && !(now - Date.parse(m.startAt) >= d.delaySeconds * 1000)) {
@@ -62,7 +75,7 @@ function decisions(m, book, values, model, now, cfg) {
       pair ||= pairedQuotes(m, book, signal, rule);
       decision = pair[d.direction];
     }
-    result.push({...d, decision, signalSide: signal.candidate?.side, signalEdge: signal.candidate?.edge});
+    result.push({...d, decision, ...(blended && valuation ? {pricingInputs: valuation.inputs} : {}), signalSide: signal.candidate?.side, signalEdge: signal.candidate?.edge});
   }
   return result;
 }
@@ -91,6 +104,10 @@ function enter(state, m, first, later, at, cfg, signalAt, feeTerms) {
     if (d.group) Object.assign(trade, {windowStartAt: m.startAt, signalSide: d.signalSide,
       initialSignalEdge: initial.signalEdge, confirmedSignalEdge: d.signalEdge,
       probabilityAtInitialSignal: candidate.probabilityAtSignal, probabilityAtExecution: trade.probabilityAtSignal});
+    if (d.pricingInputs) {
+      trade.initialPricingInputs = initial.pricingInputs;
+      trade.confirmedPricingInputs = d.pricingInputs;
+    }
     if (d.direction) {
       trade.pairId = m.slug + '@' + signalAt;
       trade.signalMinimumEdge = d.minimumEdge;

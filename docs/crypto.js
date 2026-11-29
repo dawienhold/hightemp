@@ -194,7 +194,7 @@
     const btcRules = variants.filter(v => v.group === 'bitcoin15');
     const pairs = variants.filter(v => v.group === 'paired5');
     $('bitcoin-tests').replaceChildren(...btcRules.map(v => row([
-      cents(v.minimumEdge) + (v.delaySeconds ? ' after ' + v.delaySeconds + 's' : ' from open'),
+      v.label || cents(v.minimumEdge) + (v.delaySeconds ? ' after ' + v.delaySeconds + 's' : ' from open'),
       dateTime(v.startedAt), v.resolvedWindows, v.openTrades, v.settledTrades, usd(v.realizedPnl), usd(v.extraTwoCentPnl), usd(v.maxDrawdown)
     ])));
     $('paired-tests').replaceChildren(...pairs.map(v => row([

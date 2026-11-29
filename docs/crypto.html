@@ -7,7 +7,7 @@
 <title>Crypto Lab · High-Temp Desk</title>
 <link rel="stylesheet" href="nav.css">
 <link rel="stylesheet" href="crypto.css">
-<script src="crypto.js?v=0.5.0" defer></script>
+<script src="crypto.js?v=0.5.1" defer></script>
 </head>
 <body>
 <main class="wrap">
@@ -61,7 +61,7 @@
 <section class="card" aria-labelledby="edge-groups-title"><div class="cardhead"><div><p class="eyebrow">DO THE SMALLER EDGES HOLD UP?</p><h2 id="edge-groups-title">Paper results by entry edge</h2></div></div><p class="small muted">Recorded paper entries, grouped by their modeled edge after fees, the reserve, and fee rounding. Only settled positions contribute to win rate, P&amp;L, and return on cost. These are descriptive results with small, correlated samples.</p><div class="tablewrap"><table><thead><tr><th>Entry edge</th><th>Entries</th><th>Open</th><th>Settled</th><th>Win rate</th><th>Realized paper P&amp;L</th><th>Return on settled cost</th><th>Mean modeled edge</th></tr></thead><tbody id="edge-groups-body"><tr><td colspan="8" class="empty">Collecting the first smaller-edge paper entries.</td></tr></tbody></table></div></section>
 <section class="card" aria-labelledby="focused-title">
   <div class="cardhead"><h2 id="focused-title">Bitcoin 15-minute entry tests</h2><a href="data/crypto/experiments.json" download>Download paper accounts</a></div>
-  <p class="small muted">The delayed rule first looks for a qualifying signal 60 seconds after the contract opens. Each rule can enter once per contract and confirms the signal on a later quote.</p>
+  <p class="small muted">The delayed rule first looks for a qualifying signal 60 seconds after the contract opens. The model-only comparison and the 50/50 model and market comparison start together. Both use a 5¢ edge, the same 60-second delay, and a fresh quote before entry. The 50/50 estimate averages the model’s UP probability with the midpoint between the best UP bid and ask.</p>
   <div class="tablewrap"><table><thead><tr><th>Entry rule</th><th>Start</th><th>Resolved windows¹</th><th>Open</th><th>Settled</th><th>Net paper P&amp;L</th><th>P&amp;L with 2¢ extra cost</th><th>Max drawdown</th></tr></thead><tbody id="bitcoin-tests"></tbody></table></div>
   <p class="small muted">¹ Counts observed Bitcoin windows that opened after tracking began and have an official result, including windows with zero fills. Review after seven days and 100 resolved windows. P&amp;L includes modeled fees and the reserve. Drawdown uses settled results.</p>
 </section>
