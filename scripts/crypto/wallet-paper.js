@@ -107,7 +107,8 @@ async function readPublic(url, signal) {
 }
 // An event becomes committed when its final newline has reached the journal.
 async function restore(file, a) {
-  const handle = fs.openSync(file, 'a+');
+  // Windows append-only handles cannot truncate an interrupted final record.
+  const handle = fs.openSync(file, fs.constants.O_CREAT | fs.constants.O_RDWR, 0o600);
   try {
     let end = fs.fstatSync(handle).size;
     const buf = Buffer.alloc(4096);
