@@ -192,6 +192,12 @@
     const experiments = s.experiments;
     const variants = experiments?.variants || [];
     const btcRules = variants.filter(v => v.group === 'bitcoin15');
+    const btc15 = (s.markets || []).find(m => m.asset === 'btc' && m.horizon === '15m');
+    const liveRule = btc15?.experimentDecisions?.find(d => d.id === 'btc-15m-timing-agreement');
+    const candidate = liveRule?.decision.candidate;
+    set('timing-signal', !liveRule ? '' : 'Latest eight-minute agreement check · ' + (candidate ?
+      candidate.side + ' at ' + cents(candidate.averagePrice) + ', estimated net edge ' + cents(candidate.edge) :
+      (liveRule.decision.reasons || []).join(', ')) + ' · ' + time(s.collectedAt));
     const pairs = variants.filter(v => v.group === 'paired5');
     $('bitcoin-tests').replaceChildren(...btcRules.map(v => row([
       v.label || cents(v.minimumEdge) + (v.delaySeconds ? ' after ' + v.delaySeconds + 's' : ' from open'),
@@ -274,5 +280,33 @@
   });
   const refreshSetting = Number(document.querySelector('meta[name="crypto-refresh-ms"]')?.content);
   const refreshMs = Number.isFinite(refreshSetting) && refreshSetting >= 5000 && refreshSetting <= 60000 ? refreshSetting : 60000;
+  if (document.querySelector('meta[name="crypto-refresh-ms"]')) {
+    $('wallet-panel').hidden = false;
+    let updating = false;
+    async function updateWallet() {
+      if (updating) return;
+      updating = true;
+      try {
+        const w = await getJSON('data/crypto/wallet-status.json');
+        const health = w.feedError || (Date.now() - Date.parse(w.at) > 15000 ? 'Status overdue' : w.polls ? 'Polling' : 'Connecting');
+        set('wallet-status', health + ' · last successful poll ' + (w.lastPoll ? age(w.lastPoll) : 'pending') +
+          ' · last public fill ' + (w.newestFill ? age(new Date(w.newestFill).toISOString()) : 'unknown') +
+          ' · paper buys / observed buys ' + w.buys + '/' + w.buySignals +
+          ' · mean detection lag ' + (w.buySignals ? (w.detectionMsTotal / w.buySignals / 1000).toFixed(1) + 's' : '—') +
+          ' · observed ' + w.observed + ' · open ' + w.open + ' · settled ' + w.settled + ' · net ' + usd(w.pnl) +
+          ' · with 2¢ extra cost ' + usd(w.extraTwoCentPnl) + ' · excluding best win ' + usd(w.pnl - w.bestPnl) + ' · collection gaps ' + w.gaps);
+        set('wallet-skips', [w.settlementError && 'Settlement lookup: ' + w.settlementError,
+          ...Object.entries(w.skips).map(([reason, count]) => reason + ' (' + count + ')')].filter(Boolean).join(' · '));
+        $('wallet-events').replaceChildren(...w.recent.map(e => row([
+          time(new Date(e.seenAt ?? e.settledAt).toISOString()), e.slug, e.outcome, cents(e.sourcePrice),
+          valid(e.detectionMs) ? (e.detectionMs / 1000).toFixed(1) + 's' : '—', cents(e.bestAsk),
+          e.kind === 'BUY' ? 'Paper buy at ' + cents(e.averagePrice) : e.kind === 'SETTLE' ? 'Settled ' + usd(e.pnl) : e.reason
+        ])));
+        if (!w.recent.length) emptyTable('wallet-events', 7, 'Waiting for new public fills since startup.');
+      } catch (e) {set('wallet-status', 'Wallet status unavailable · ' + e.message);}
+      finally {updating = false;}
+    }
+    updateWallet(); setInterval(updateWallet, 5000);
+  }
   load(); setInterval(load, refreshMs); setInterval(tick, 1000);
 })();

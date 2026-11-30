@@ -43,7 +43,7 @@ test('API fee promotion expires at the Eastern boundary; rebates never discount 
 test('prospective variants begin empty without copying legacy wins and keep separate accounts', () => {
   const old = {market: 'old-win', pnl: 100, status: 'SETTLED'}, state = {trades: [old]};
   Experiments.initialize(state, cfg, iso(now));
-  assert.equal(Object.keys(state.experiments.variants).length, 18);
+  assert.equal(Object.keys(state.experiments.variants).length, 21);
   assert.ok(Object.values(state.experiments.variants).every(v => !v.trades.length));
   const trade = {side: 'UP', quantity: 10, totalCost: 3, fees: .1, fills: [{price: .28, quantity: 10}], edge: .2};
   const first = [{id: 'har-5', decision: {candidate: trade}}], later = [{...first[0]}];
@@ -309,4 +309,28 @@ test('60-second Bitcoin comparison blends current two-sided odds and still buys 
   assert.equal(enter(initial, confirmed).length, 0);
   Experiments.settle(state, {...m, result: 1}, iso(now + 120000));
   assert.equal(t.pnl, t.quantity - t.totalCost);
+});
+test('eight-minute accounts require a fresh initial signal and the weakest forecast for each side', () => {
+  const m = {...fixture().markets[0], horizon: '15m', startAt: iso(now - 480000), endAt: iso(now + 420000), feeCoefficient: .0695};
+  const accounts = Experiments.initialize({trades: []}, cfg, iso(now)).variants;
+  const id = 'btc-15m-timing-agreement';
+  const get = (at, ps) => {
+    const values = Object.fromEntries(['har', 'ewma', 'baseline'].map((model, i) =>
+      [model, ps[i] == null ? null : {pUp: ps[i], pDown: 1 - ps[i], sourceAt: iso(at)}]));
+    return Experiments.decisions(m, {...m.book, sourceAt: iso(at)}, values, {status: 'PROVISIONAL'}, at, cfg);
+  };
+  const find = (rows, name = id) => rows.find(d => d.id === name);
+  const early = get(now - 1, [.85, .8, .75]), up = get(now, [.85, .8, .75]);
+  assert.equal(find(early).decision.candidate, null);
+  assert.ok(find(early, 'btc-15m-timing-control').decision.candidate);
+  assert.equal(accounts[id].startedAt, accounts['btc-15m-timing-control'].startedAt);
+  assert.equal(find(up).decision.candidate.probabilityAtSignal, .75);
+  assert.equal(find(get(now, [.20, .35, .1])).decision.candidate.probabilityAtSignal, .65);
+  assert.equal(find(get(now, [.85, .45, .5])).decision.candidate, null);
+  assert.equal(find(get(now, [.85, .80, null])).decision.candidate, null);
+  const state = {experiments: {variants: accounts}};
+  const enter = (a, b) => Experiments.enter(state, m, [find(a)], [find(b)], now + 3000, cfg, iso(now), Fees.terms(cfg.feePolicy, now));
+  assert.equal(enter(early, up).length, 0);
+  assert.equal(enter(up, get(now + 3000, [.85, .45, .5])).length, 0);
+  assert.equal(enter(up, get(now + 3000, [.77, .75, .70]))[0].trade.confirmedPricingInputs.baseline, .70);
 });

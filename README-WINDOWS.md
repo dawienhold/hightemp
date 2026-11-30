@@ -73,7 +73,37 @@ modeled fees and the reserve, drawdown and P&L at an extra 2¢ per contract.
 
 The new rows start empty on the first collection with the updated code. The
 original account and nine comparisons keep their history. After upgrading,
-check the dashboard for version 0.5.1 and the two tables above.
+check the dashboard footer for version 0.6.0.
+
+## Eight-minute Bitcoin test and wallet paper tracker
+
+Three new $1,000 accounts begin on the same scan. The control checks Bitcoin
+15-minute windows after one minute. A second uses the same HAR price and
+5¢ minimum net edge after eight minutes. A third waits eight minutes and takes
+the lowest probability for the chosen side across HAR, EWMA and the rolling
+60-minute baseline. The entry size, confirmation and cost rules match across
+all three accounts. The dashboard includes a further 2¢ cost per settled share.
+
+Start Crypto Paper starts a second, independent loop in the same window.
+It requests the international public trade feed for @antsaslyku once a second
+when responsive, including both maker and taker fills. Slow requests, rate
+limits and indexing can delay detection. The first page seeds the session.
+Only newly seen 5m/15m BTC, ETH, SOL and XRP fills are tracked. Identical
+public rows with the same trade fingerprint are treated as one signal.
+The tracker holds the first successful paper purchase in each market to
+official settlement. Later buys and wallet sells are logged as skips.
+A price qualifies only when the exact token has a fresh, post-detection book
+at the wallet price or better with depth for the smaller of 10 shares and
+the wallet fill (rounded down to hundredths), meeting market minimums.
+The fill must be at most 15 seconds old, the book at most 5 seconds old, and
+at least 20 seconds must remain. Costs include the market taker fee and a
+1¢ reserve per share. Rebates are excluded. The tracker uses its own $1,000
+paper bankroll and $30 open exposure cap. Results include an extra 2¢ stress test.
+
+The local dashboard's **Wallet paper tracker** shows observations, skips,
+detection delays, buys and settlement P&L. **Download wallet log** exports
+the complete journal. The wallet page is local to this laptop. The public
+GitHub dashboard continues to collect the US strategy tests in scheduled bursts.
 
 ## Updating or troubleshooting
 
@@ -91,6 +121,6 @@ do not delete state files to make it start.
 If the dashboard says overdue, inspect the Command Prompt log and internet
 connection. If the laptop cannot keep up while your other algorithm is running,
 measure the collection gaps before deciding whether to move to a cloud server.
-This version is still the 20-second paper collector. Authenticated streaming
+US strategy collection targets a 20-second interval. Authenticated streaming
 and live order execution are separate remaining work; this installer does not
 activate them.

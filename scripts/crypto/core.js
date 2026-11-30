@@ -3,7 +3,7 @@
 // Research mathematics and a paper ledger only. No account or order API exists here.
 const crypto = require('node:crypto');
 const Fees = require('./fees');
-const VERSION = 'crypto-research-0.5.1';
+const VERSION = 'crypto-research-0.6.0';
 const ASSETS = Object.freeze({
   btc: {symbol: 'btc', name: 'Bitcoin', indexSymbol: 'BRTI', instrumentPrefix: 'cpc'},
   eth: {symbol: 'eth', name: 'Ethereum', indexSymbol: 'ETHUSD_RTI', instrumentPrefix: 'cpceth'}

@@ -6,6 +6,7 @@ const http = require('node:http');
 const crypto = require('node:crypto');
 const {spawn} = require('node:child_process');
 const {run} = require('./runner');
+const {watch} = require('./wallet-paper');
 const config = require('./config.json');
 const APP = 'hightemp-crypto-paper-desktop-v1';
 const PORT = 8787;
@@ -30,13 +31,13 @@ function launchBrowser(url) {
   child.on('error', () => console.log('Open this address in your browser: ' + url)); child.unref();
 }
 async function startDesktop({codeRoot = path.join(__dirname, '../..'), dataRoot = defaultDataRoot(), port = PORT,
-  worker = run, log = console.log, openBrowser = false} = {}) {
+  worker = run, walletWorker = watch, log = console.log, openBrowser = false} = {}) {
   if (config.liveTradingEnabled !== false || config.venue !== 'POLYMARKET_US') throw new Error('Desktop launcher supports paper trading only');
   fs.mkdirSync(dataRoot, {recursive: true, mode: 0o700});
   const controller = new AbortController(), sessionId = crypto.randomBytes(16).toString('hex'), token = crypto.randomBytes(32).toString('hex');
   let stopping = false, origin, currentPort;
   const assets = {'/crypto.html': 'crypto.html', '/crypto.js': 'crypto.js', '/crypto.css': 'crypto.css', '/nav.css': 'nav.css'};
-  const dataNames = new Set(['latest.json', 'status.json', 'ledger.json', 'experiments.json']);
+  const dataNames = new Set(['latest.json', 'status.json', 'ledger.json', 'experiments.json', 'wallet-status.json', 'wallet-paper.jsonl']);
   function json(res, code, value) {res.writeHead(code, {'Content-Type': 'application/json', 'Cache-Control': 'no-store'}); res.end(JSON.stringify(value));}
   const server = http.createServer(async (req, res) => {
     try {
@@ -61,6 +62,18 @@ async function startDesktop({codeRoot = path.join(__dirname, '../..'), dataRoot 
       } else if (url.pathname.startsWith('/data/crypto/') && dataNames.has(url.pathname.slice('/data/crypto/'.length))) {
         file = path.join(dataRoot, 'docs/data/crypto', url.pathname.slice('/data/crypto/'.length)); contentType = 'application/json';
       } else return json(res, 404, {error: 'Not available on the paper dashboard'});
+      if (url.pathname === '/data/crypto/wallet-paper.jsonl') {
+        const stat = await fs.promises.stat(file);
+        res.writeHead(200, {'Content-Type': 'application/x-ndjson', 'Cache-Control': 'no-store',
+          'Content-Disposition': 'attachment; filename="wallet-paper.jsonl"', 'Content-Length': stat.size});
+        if (req.method === 'HEAD' || stat.size === 0) res.end();
+        else {
+          const stream = fs.createReadStream(file, {end: stat.size - 1});
+          res.on('close', () => stream.destroy());
+          stream.on('error', () => res.destroy()); stream.pipe(res);
+        }
+        return;
+      }
       let body = await fs.promises.readFile(file, 'utf8');
       if (url.pathname === '/crypto.html') body = body.replace(/<nav class="site-nav"[\s\S]*?<\/nav>/,
         '<nav class="site-nav" aria-label="Pages"><a href="/crypto.html">Crypto Lab - This laptop</a><a href="https://dawienhold.github.io/hightemp/" target="_blank" rel="noopener">Online weather dashboard</a></nav>')
@@ -97,10 +110,14 @@ async function startDesktop({codeRoot = path.join(__dirname, '../..'), dataRoot 
   log('Dashboard: ' + origin + '/crypto.html'); log('Saved records: ' + dataRoot);
   log('Keep this Command Prompt window open. Use Stop Crypto Paper or Ctrl+C to stop safely.');
   if (openBrowser) launchBrowser(origin + '/crypto.html');
+  const walletTask = Promise.resolve().then(() => walletWorker({root: dataRoot, signal: controller.signal})).catch(e => {
+    log('Wallet paper watcher stopped: ' + e.message + '. The US research collector continues.');
+  });
   const completion = Promise.resolve().then(() => worker({root: dataRoot, signal: controller.signal, desktopSessionId: sessionId,
     onSnapshot: s => log(new Date(s.collectedAt).toLocaleTimeString() + ' | ' + s.health + ' | ' + s.stats.openTrades + ' open paper positions | settled P&L $' + s.stats.realizedPnl.toFixed(2)),
     onError: e => log('Collection retry: ' + e.message)
   })).finally(async () => {
+    controller.abort(); await walletTask;
     await new Promise(resolve => server.close(resolve));
     const current = readSession(dataRoot);
     if (current?.sessionId === sessionId) fs.unlinkSync(sessionFile);

@@ -22,7 +22,7 @@ const waitForStop = ({signal}) => new Promise(resolve => {
   else signal.addEventListener('abort', () => resolve({samples: 0}), {once: true});
 });
 async function app(t, fixture, worker = waitForStop) {
-  const instance = await startDesktop({...fixture, port: 0, worker, log: () => {}});
+  const instance = await startDesktop({...fixture, port: 0, worker, walletWorker: waitForStop, log: () => {}});
   t.after(async () => {instance.stop(); await instance.completion;}); return instance;
 }
 test('desktop serves local paper data with a separate persistent data root and closes only its own worker', async t => {
