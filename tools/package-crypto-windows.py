@@ -7,7 +7,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / 'docs/downloads/crypto-windows-paper.zip'
 SOURCES = [ROOT / n for n in (
-    'Start Crypto Paper.cmd', 'Stop Crypto Paper.cmd', 'Open Crypto Dashboard.cmd',
+    'Start Crypto Paper.cmd', 'Stop Crypto Paper.cmd', 'Open Crypto Dashboard.cmd', 'Check Polymarket US Connection.cmd',
     'README-WINDOWS.md', 'docs/crypto.html', 'docs/crypto.js', 'docs/crypto.css', 'docs/nav.css',
 )]
 for directory in ('scripts/crypto', 'scripts/crypto-live'):

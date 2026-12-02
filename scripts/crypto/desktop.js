@@ -143,9 +143,9 @@ if (require.main === module) {
   (async () => {
     if (Number(process.versions.node.split('.')[0]) < 22) throw new Error('Install Node.js 22 or a newer LTS release from https://nodejs.org/en/download');
     const action = process.argv[2] || 'start';
-    if (process.argv.length > 3 || !['start', 'stop', 'open'].includes(action)) throw new Error('Usage: node scripts/crypto/desktop.js start|stop|open');
-    if (action !== 'start') {const message = await control(action); if (action === 'open') launchBrowser(message); console.log(message); return;}
-    const app = await startDesktop({openBrowser: true});
+    if (process.argv.length > 3 || !['start', 'background', 'stop', 'open'].includes(action)) throw new Error('Usage: node scripts/crypto/desktop.js start|background|stop|open');
+    if (action === 'open' || action === 'stop') {const message = await control(action); if (action === 'open') launchBrowser(message); console.log(message); return;}
+    const app = await startDesktop({openBrowser: action === 'start'});
     const stop = () => app.stop(); process.on('SIGINT', stop); process.on('SIGTERM', stop);
     try {await app.completion;} finally {process.off('SIGINT', stop); process.off('SIGTERM', stop);}
   })().catch(e => {console.error(e.code === 'EADDRINUSE' ? 'Local port 8787 is already in use. No second bot was started and no other process was stopped.' : e.message); process.exitCode = 1;});

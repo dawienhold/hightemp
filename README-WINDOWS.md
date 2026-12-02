@@ -51,8 +51,21 @@ uses that port, it reports the conflict and leaves that application alone.
 
 The laptop must remain awake and online, as with your previous algorithm.
 The screen may turn off. No startup task or Windows setting is changed by these
-launchers. Start it again after rebooting. Automatic startup can be added after
-the manual paper test is stable.
+launchers. For automatic startup after reboot, follow the spare PC setup below.
+
+## Use a spare Windows computer for continuous paper collection
+
+Install Node.js 22 or newer for this Windows user and extract the package to a permanent folder. Keep the computer plugged in, online and awake. Windows can switch the display off. Start the collector once and confirm several fresh snapshots on the local dashboard.
+
+To continue an existing desktop paper account, stop the original collector with **Stop Crypto Paper.cmd** and wait for the completion message. Before the spare PC's first run, copy the original user's entire `%LOCALAPPDATA%\HighTempCryptoPaper` folder into the same location under the spare PC's Windows user. If both PCs already have data, keep both folders backed up and separate. Only one machine should continue that account.
+
+For collection after a reboot, use **Task Scheduler > Create Task** on the spare PC. On **General**, select your ordinary Windows user and **Run whether user is logged on or not**. Under **Triggers**, add **At startup**. Under **Actions**, choose **Start a program**, browse to `node.exe` (usually `C:\Program Files\nodejs\node.exe`), and enter the quoted, absolute path to `scripts\crypto\desktop.js` in the extracted folder followed by `background` in **Add arguments**. Under **Settings**, clear the maximum task duration, select **Do not start a new instance**, and enable restart on failure. Supply your Windows account password in Task Scheduler when prompted.
+
+Stop any manually started collector before testing the task. Restart Windows and wait a few minutes before signing in. Open **Open Crypto Dashboard.cmd** under the same Windows user and check the timestamps against the time you signed in. **Stop Crypto Paper.cmd** gracefully ends the current session. Disable the scheduled task as well if you want the collector to stay off after the next reboot.
+
+## Verify your Polymarket US account connection
+
+Visit [the Polymarket US developer portal](https://polymarket.us/developer) using your verified account sign-in and create an API key. Save the secret privately when the portal shows it. Double-click **Check Polymarket US Connection.cmd** and paste the Key ID and Secret Key into the two hidden prompts on your computer. The shortcut makes one signed account balance request and reports its status. It discards the response and credentials on exit. Run it independently from the paper collector. Enter credentials only on the computer that needs the check and keep them out of GitHub and research uploads.
 
 ## Focused paper tests
 
