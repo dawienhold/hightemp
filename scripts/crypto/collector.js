@@ -68,6 +68,10 @@ async function collect(root, config, options = {}) {
     state = migrateState(readJSON(path.join(out, 'state.json'), {schemaVersion: 1, version: C.VERSION, startedAt, lastSuccessAt: null, markets: {}, trades: []}));
     const previous = readJSON(path.join(out, 'latest.json'), null);
     Experiments.initialize(state, cfg, startedAt);
+    if (options.desktopSessionId && process.env.HIGHTEMP_PAPER_FUNDING === 'all') {
+      C.fundPaperCash(state, cfg, startedAt);
+      for (const ledger of Object.values(state.experiments.variants)) C.fundPaperCash(ledger, cfg, startedAt);
+    }
     await Promise.all(cfg.assets.map(async asset => {
       const g = groups[asset] = {...C.ASSETS[asset], minutes: [], seconds: [], errors: [], model: {asset, version: C.VERSION, status: 'UNAVAILABLE', samples: 0}};
       const to = Math.floor(clock() / 1000);
@@ -261,7 +265,7 @@ async function collect(root, config, options = {}) {
       gapSeconds, errors, models: Object.fromEntries(cfg.assets.map(a => [a, groups[a].model])), markets: snapshots.map(({description, ...m}) => m), events});
     state.version = C.VERSION; state.lastCollectedAt = at;
     atomic(path.join(out, 'state.json'), state);
-    atomic(path.join(out, 'ledger.json'), {schemaVersion: 1, mode: 'PAPER_RESEARCH', generatedAt: at, trades: state.trades});
+    atomic(path.join(out, 'ledger.json'), {schemaVersion: 1, mode: 'PAPER_RESEARCH', generatedAt: at, paperCashTopUp: state.paperCashTopUp, trades: state.trades});
     atomic(path.join(out, 'experiments.json'), {schemaVersion: 1, mode: 'PAPER_RESEARCH', generatedAt: at, ...state.experiments});
     atomic(path.join(out, 'latest.json'), snapshot);
     atomic(path.join(out, 'status.json'), {at, health: snapshot.health, lastSuccessAt: state.lastSuccessAt, errors});

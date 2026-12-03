@@ -29,6 +29,10 @@ touch another algorithm. Wait for the original window to say the bot stopped.
 Ctrl+C in that window is another graceful stop option. Avoid closing the window
 with X or powering off mid-collection.
 
+## Add paper cash
+
+Stop the running collector and wait for it to finish saving. Open **Fund and Start Crypto Paper.cmd** in the updated package. This includes the main account and all independent US strategy comparisons. On the first collection, each selected ledger receives the amount needed to bring its available cash up to $5,000 before new entries. The deposit and date are saved with the ledger. The dashboard shows **Paper cash added** and **Cash available**. Use the updated **Start Crypto Paper.cmd** for subsequent restarts. If you use Task Scheduler, point its action to this updated copy.
+
 ## Where the files go
 
 The local paper account starts fresh. Its records are saved under

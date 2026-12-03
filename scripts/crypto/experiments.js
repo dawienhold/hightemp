@@ -149,13 +149,13 @@ function summary(state, cfg) {
     note: 'Independent paper accounts. Each forward/inverse pair uses the same signals and quantities.',
     variants: Object.values(state.experiments.variants).map(v => {
       const {trades, ...rule} = v;
-      const stats = C.stats({markets: {}, trades}, cfg);
+      const stats = C.stats({markets: {}, trades, paperCashTopUp: v.paperCashTopUp}, cfg);
       const fees = Fees.summary(trades);
       if (!v.group) return {...rule, ...stats, fees};
       const settledQuantity = trades.reduce((sum, t) => sum + (t.status === 'SETTLED' ? t.quantity : 0), 0);
       const resolvedWindows = Object.values(state.markets || {}).filter(m => m.asset === v.asset && m.horizon === v.horizon &&
         m.startAt >= v.startedAt && [0, 1].includes(m.result)).length;
-      return {...rule, openTrades: stats.openTrades, settledTrades: stats.settledTrades, wins: stats.wins, realizedPnl: stats.realizedPnl,
+      return {...rule, equity: stats.equity, availableCash: stats.availableCash, cashAdded: stats.cashAdded, openTrades: stats.openTrades, settledTrades: stats.settledTrades, wins: stats.wins, realizedPnl: stats.realizedPnl,
         maxDrawdown: stats.maxDrawdown, openExposure: stats.openExposure, resolvedWindows,
         extraTwoCentPnl: stats.realizedPnl - .02 * settledQuantity, fees};
     })};

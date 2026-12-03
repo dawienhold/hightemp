@@ -145,6 +145,7 @@
     set('paper-pnl', usd(stats.realizedPnl)); $('paper-pnl').className = stats.realizedPnl < 0 ? 'negative' : stats.realizedPnl > 0 ? 'positive' : '';
     set('paper-count', (stats.settledTrades || 0) + ' settled · ' + (stats.openTrades || 0) + ' open simulated trades');
     set('brier', score(stats.brier)); set('brier-count', (stats.scoredMarkets || 0) + ' resolved forecasts · lower is better');
+    set('cash-added', usd(stats.cashAdded ?? 0));
     for (const [id, key] of [['starting-balance', 'startingBankroll'], ['equity', 'equity'], ['cash', 'availableCash'], ['exposure', 'openExposure'], ['drawdown', 'maxDrawdown']]) set(id, usd(stats[key]));
     set('win-rate', pct(stats.winRate)); set('model-score', score(stats.brier)); set('baseline-score', score(stats.baselineBrier));
     set('resolved-count', stats.scoredMarkets || 0); set('score-count', (stats.scoredMarkets || 0) + ' SCORED WINDOWS');

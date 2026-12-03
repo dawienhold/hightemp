@@ -266,12 +266,26 @@ function decision(m, book, valuation, model, now, cfg) {
   const options = [sweep(book, 'UP', valuation.pUp, m.feeCoefficient, cfg), sweep(book, 'DOWN', valuation.pDown, m.feeCoefficient, cfg)].filter(Boolean).sort((a, b) => b.edge - a.edge);
   return options.length ? {status: 'PAPER_CANDIDATE', reasons: ['Provisional model; simulated orders only'], candidate: options[0]} : {status: 'NO_EDGE', reasons: ['No fillable edge above the configured threshold after costs'], candidate: null};
 }
+function paperCapital(state, cfg) {
+  return cfg.paperBankrollUsd + (state.paperCashTopUp?.amountUsd ?? 0);
+}
+function fundPaperCash(state, cfg, at) {
+  if (state.paperCashTopUp) return;
+  let available = cfg.paperBankrollUsd;
+  for (const trade of state.trades) {
+    if (trade.status === 'SETTLED') available += trade.pnl;
+    if (trade.status === 'OPEN') available -= trade.totalCost;
+  }
+  if (!Number.isFinite(available)) throw new Error('Cannot fund a ledger with an invalid cash balance');
+  const amountUsd = Math.max(0, Math.round((5000 - available) * 100) / 100);
+  state.paperCashTopUp = {at, amountUsd, targetCashUsd: 5000};
+}
 function preparePaperTrade(state, m, d, now, cfg, signalAt) {
   if (!d.candidate || state.trades.some(t => t.market === m.slug)) return null;
   const c = d.candidate;
   const realized = state.trades.filter(t => t.status === 'SETTLED').reduce((s, t) => s + t.pnl, 0);
   const exposure = state.trades.filter(t => t.status === 'OPEN').reduce((s, t) => s + t.totalCost, 0);
-  if (exposure + c.totalCost > cfg.paperMaxExposureUsd || exposure + c.totalCost > cfg.paperBankrollUsd + realized) return null;
+  if (exposure + c.totalCost > cfg.paperMaxExposureUsd || exposure + c.totalCost > paperCapital(state, cfg) + realized) return null;
   return {...c, id: m.slug + ':paper-v1', market: m.slug, asset: m.asset || 'btc', horizon: m.horizon, endAt: m.endAt,
     enteredAt: iso(now), signalAt, modelVersion: VERSION, feeCoefficient: m.feeCoefficient,
     entryMinimumEdge: cfg.minimumEdge, entryPolicyVersion: VERSION,
@@ -325,6 +339,14 @@ function stats(state, cfg) {
   const ordered = [...settled].sort((a, b) => a.settledAt.localeCompare(b.settledAt));
   let equity = cfg.paperBankrollUsd, peak = equity, maxDrawdown = 0;
   const equityCurve = ordered.map(t => {equity += t.pnl; peak = Math.max(peak, equity); maxDrawdown = Math.max(maxDrawdown, peak - equity); return {at: t.settledAt, equity};});
+  const deposit = state.paperCashTopUp;
+  if (deposit?.amountUsd > 0) {
+    let index = equityCurve.findIndex(point => point.at >= deposit.at);
+    if (index === -1) index = equityCurve.length;
+    const priorEquity = index ? equityCurve[index - 1].equity : cfg.paperBankrollUsd;
+    for (let i = index; i < equityCurve.length; i++) equityCurve[i].equity += deposit.amountUsd;
+    equityCurve.splice(index, 0, {at: deposit.at, equity: priorEquity + deposit.amountUsd});
+  }
   const scores = Object.values(state.markets).filter(m => m.forecast && [0, 1].includes(m.result));
   const brier = scores.length ? mean(scores.map(m => (m.forecast.pUp - m.result) ** 2)) : null;
   const baselineBrier = scores.length ? mean(scores.map(m => (m.forecast.baselinePUp - m.result) ** 2)) : null;
@@ -342,13 +364,13 @@ function stats(state, cfg) {
       baselineBrier: graded.length ? mean(graded.map(m => (m.forecast.baselinePUp - m.result) ** 2)) : null,
       paperTrades: trades.length, settledTrades: done.length, realizedPnl: done.reduce((s, t) => s + t.pnl, 0), comparison: comparisonScores(records)});
   }
-  return {startingBankroll: cfg.paperBankrollUsd, realizedPnl: pnl, equity: cfg.paperBankrollUsd + pnl,
-    availableCash: cfg.paperBankrollUsd + pnl - exposure, openExposure: exposure, openTrades: open.length,
+  return {startingBankroll: cfg.paperBankrollUsd, cashAdded: deposit?.amountUsd ?? 0, realizedPnl: pnl, equity: paperCapital(state, cfg) + pnl,
+    availableCash: paperCapital(state, cfg) + pnl - exposure, openExposure: exposure, openTrades: open.length,
     settledTrades: settled.length, wins: settled.filter(t => t.pnl > 0).length,
     winRate: settled.length ? settled.filter(t => t.pnl > 0).length / settled.length : null,
     maxDrawdown, equityCurve, scoredMarkets: scores.length, brier, baselineBrier, calibration: bins, streams,
     comparison: comparisonScores(Object.values(state.markets)), entryEdgeBuckets: edgeBucketStats(state.trades)};
 }
 module.exports = {VERSION, ASSETS, iso, amount, validateConfig, parseMarket, parseCandles, studentCDF,
-  ewmaVariance, fitVariance, valueMarket, parseBook, modelDiagnostics, sweep, decision, preparePaperTrade, openPaperTrade, settleRecord,
+  ewmaVariance, fitVariance, valueMarket, parseBook, modelDiagnostics, sweep, decision, fundPaperCash, preparePaperTrade, openPaperTrade, settleRecord,
   comparisonScores, edgeBucketStats, stats};
