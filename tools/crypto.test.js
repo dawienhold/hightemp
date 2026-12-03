@@ -378,3 +378,39 @@ test('a second HTTP response must confirm a post-signal book and an advancing re
     assert.ok(s.experiments.variants.every(v => v.openTrades === 0));
   }
 });
+
+test('pausing main entries preserves comparison fills and market collection', async t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'crypto-collector-')); t.after(() => fs.rmSync(root, {recursive: true, force: true}));
+  let now = at, resolved = false, bookRequests = 0;
+  const raw = rawMarket();
+  const read = async (route, query) => {
+    now += 10; let data;
+    if (route === '/v1/search') data = {events: [{slug: raw.slug.replace(/^cpc-/, ''), markets: [raw]}]};
+    else if (route === '/v1/asset-prices/history') data = history(query.bucket, now);
+    else if (route.endsWith('/book')) {
+      bookRequests++;
+      data = {marketData: {marketSlug: raw.slug, state: 'MARKET_STATE_OPEN', transactTime: C.iso(now),
+        bids: [{px: {value: .19, currency: 'USD'}, qty: '100'}], offers: [{px: {value: bookRequests % 2 ? .2 : .21, currency: 'USD'}, qty: '100'}]}};
+    } else if (route === '/v1/market/slug/' + raw.slug) data = {market: {...raw, status: resolved ? 'MARKET_STATUS_RESOLVED' : raw.status}};
+    else if (route.startsWith('/v1/market/slug/')) {const e = new Error('Missing mock market'); e.status = 404; throw e;}
+    else if (route.endsWith('/settlement')) data = {slug: raw.slug, settlement: 1};
+    else throw new Error('Unexpected mock endpoint ' + route);
+    return {data, startedAt: C.iso(now), receivedAt: C.iso(now), url: 'https://gateway.polymarket.us' + route};
+  };
+  const opts = {read, clock: () => now, pause: async ms => {now += ms;}}, btcCfg = {...cfg, assets: ['btc']};
+  const Main = require('../scripts/crypto/main-controls');
+  const settings = {...Main.defaults(cfg), enabled: false};
+  const paused = {...opts, desktopSessionId: 'test', getMainSettings: () => ({...settings})};
+  const first = await collect(root, btcCfg, paused);
+  assert.equal(first.stats.openTrades, 0);
+  assert.ok(first.experiments.variants.some(v => v.openTrades > 0));
+  assert.ok(first.markets.length > 0);
+  settings.enabled = true; settings.revision++;
+  const resumed = await collect(root, btcCfg, paused);
+  assert.equal(resumed.stats.openTrades, 1);
+  assert.equal(resumed.recentTrades[0].mainSettings.revision, 1);
+  settings.enabled = false; settings.revision++;
+  resolved = true; now = Date.parse(raw.assetPriceTerms.windowEnd) + 60000;
+  const settled = await collect(root, btcCfg, paused);
+  assert.equal(settled.stats.settledTrades, 1);
+});

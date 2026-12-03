@@ -141,3 +141,11 @@ measure the collection gaps before deciding whether to move to a cloud server.
 US strategy collection targets a 20-second interval. Authenticated streaming
 and live order execution are separate remaining work; this installer does not
 activate them.
+
+## Main account controls
+
+The local dashboard includes Pause/Resume paper entries, an edge slider with an exact numeric input, and an Apply settings button. Choose the original four-stream rule or BTC 15-minute entries after one minute, eight minutes, or eight minutes during selected night hours. Night hours use America/New_York including daylight-saving changes, defaulting to 20:00–06:00. These hours are an editable starting point.
+
+Settings affect new main-account paper entries. Collection, comparison strategies and settlement continue while paused. Settings persist across restarts in main-paper-settings.json with a dated change history. Each new main trade records its settings. A change during a pending quote check skips that main entry so the next scan can evaluate the saved settings. The trade list has a 320-pixel scroll area.
+
+Stop the collector with Stop Crypto Paper.cmd before replacing the program files, then launch the updated Start Crypto Paper.cmd.

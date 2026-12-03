@@ -8,6 +8,8 @@ const {spawn} = require('node:child_process');
 const {run} = require('./runner');
 const {watch} = require('./wallet-paper');
 const config = require('./config.json');
+const MainControls = require('./main-controls');
+const {readJSON, atomic} = require('./collector');
 const APP = 'hightemp-crypto-paper-desktop-v1';
 const PORT = 8787;
 function defaultDataRoot() {
@@ -36,7 +38,11 @@ async function startDesktop({codeRoot = path.join(__dirname, '../..'), dataRoot 
   fs.mkdirSync(dataRoot, {recursive: true, mode: 0o700});
   const controller = new AbortController(), sessionId = crypto.randomBytes(16).toString('hex'), token = crypto.randomBytes(32).toString('hex');
   let stopping = false, origin, currentPort;
-  const assets = {'/crypto.html': 'crypto.html', '/crypto.js': 'crypto.js', '/crypto.css': 'crypto.css', '/nav.css': 'nav.css'};
+  const settingsFile = path.join(dataRoot, 'main-paper-settings.json');
+  let settingsRecord = readJSON(settingsFile, {current: MainControls.defaults(config), history: []});
+  MainControls.validate(settingsRecord.current);
+  const getMainSettings = () => ({...settingsRecord.current});
+  const assets = {'/desktop-controls.js': 'desktop-controls.js', '/crypto.html': 'crypto.html', '/crypto.js': 'crypto.js', '/crypto.css': 'crypto.css', '/nav.css': 'nav.css'};
   const dataNames = new Set(['latest.json', 'status.json', 'ledger.json', 'experiments.json', 'wallet-status.json', 'wallet-paper.jsonl']);
   function json(res, code, value) {res.writeHead(code, {'Content-Type': 'application/json', 'Cache-Control': 'no-store'}); res.end(JSON.stringify(value));}
   const server = http.createServer(async (req, res) => {
@@ -46,6 +52,21 @@ async function startDesktop({codeRoot = path.join(__dirname, '../..'), dataRoot 
       const url = new URL(req.url, origin);
       if (url.pathname.startsWith('/desktop/')) {
         if (req.headers.authorization !== 'Bearer ' + token || (req.headers.origin && req.headers.origin !== origin)) return json(res, 403, {error: 'Local session authentication required'});
+        if (url.pathname === '/desktop/settings' && req.method === 'GET') return json(res, 200, getMainSettings());
+        if (url.pathname === '/desktop/settings' && req.method === 'POST') {
+          let body = '';
+          for await (const chunk of req) {
+            body += chunk;
+            if (body.length > 4096) return json(res, 413, {error: 'Settings request too large'});
+          }
+          try {
+            const current = {...MainControls.validate(JSON.parse(body)), revision: settingsRecord.current.revision + 1, changedAt: new Date().toISOString()};
+            const next = {current, history: [...settingsRecord.history, current]};
+            atomic(settingsFile, next);
+            settingsRecord = next;
+            return json(res, 200, current);
+          } catch (e) {return json(res, 400, {error: e.message});}
+        }
         if (url.pathname === '/desktop/status' && req.method === 'GET') return json(res, 200, {app: APP, sessionId, stopping, mode: 'PAPER_RESEARCH'});
         if (url.pathname === '/desktop/stop' && req.method === 'POST') {
           stopping = true; json(res, 200, {app: APP, sessionId, stopping: true});
@@ -77,6 +98,7 @@ async function startDesktop({codeRoot = path.join(__dirname, '../..'), dataRoot 
       let body = await fs.promises.readFile(file, 'utf8');
       if (url.pathname === '/crypto.html') body = body.replace(/<nav class="site-nav"[\s\S]*?<\/nav>/,
         '<nav class="site-nav" aria-label="Pages"><a href="/crypto.html">Crypto Lab - This laptop</a><a href="https://dawienhold.github.io/hightemp/" target="_blank" rel="noopener">Online weather dashboard</a></nav>')
+        .replace('</head>', '<meta name="desktop-token" content="' + token + '"><script src="/desktop-controls.js" defer></script></head>')
         .replace('<title>Crypto Lab', '<title>Local Paper - Crypto Lab')
         .replace('No wallet connected', 'Local paper account')
         .replace('<div id="notice"', '<p class="notice">LOCAL PAPER TEST: this laptop has a separate paper account. Its records stay on this computer. Closing the browser does not stop collection.</p><div id="notice"')
@@ -113,7 +135,7 @@ async function startDesktop({codeRoot = path.join(__dirname, '../..'), dataRoot 
   const walletTask = Promise.resolve().then(() => walletWorker({root: dataRoot, signal: controller.signal})).catch(e => {
     log('Wallet paper watcher stopped: ' + e.message + '. The US research collector continues.');
   });
-  const completion = Promise.resolve().then(() => worker({root: dataRoot, signal: controller.signal, desktopSessionId: sessionId,
+  const completion = Promise.resolve().then(() => worker({root: dataRoot, signal: controller.signal, desktopSessionId: sessionId, getMainSettings,
     onSnapshot: s => log(new Date(s.collectedAt).toLocaleTimeString() + ' | ' + s.health + ' | ' + s.stats.openTrades + ' open paper positions | settled P&L $' + s.stats.realizedPnl.toFixed(2)),
     onError: e => log('Collection retry: ' + e.message)
   })).finally(async () => {

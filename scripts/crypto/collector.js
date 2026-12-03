@@ -5,6 +5,7 @@ const zlib = require('node:zlib');
 const C = require('./core');
 const Fees = require('./fees');
 const Experiments = require('./experiments');
+const MainControls = require('./main-controls');
 const BASE = 'https://gateway.polymarket.us';
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 function readJSON(file, fallback) {
@@ -66,6 +67,7 @@ async function collect(root, config, options = {}) {
   try {
     fs.writeFileSync(lock, JSON.stringify({pid: process.pid, desktopSessionId: options.desktopSessionId || null}));
     state = migrateState(readJSON(path.join(out, 'state.json'), {schemaVersion: 1, version: C.VERSION, startedAt, lastSuccessAt: null, markets: {}, trades: []}));
+    const mainSettings = options.desktopSessionId && options.getMainSettings ? options.getMainSettings() : null;
     const previous = readJSON(path.join(out, 'latest.json'), null);
     Experiments.initialize(state, cfg, startedAt);
     if (options.desktopSessionId && process.env.HIGHTEMP_PAPER_FUNDING === 'all') {
@@ -150,7 +152,7 @@ async function collect(root, config, options = {}) {
         if (Number(first.httpAge) > cfg.maxSourceAgeSeconds) book.usable = false;
         const value = C.valueMarket(m, g.model, g.seconds, at), baseline = C.valueMarket(m, g.model, g.seconds, at, g.model.baselineVariance);
         const diagnostics = C.modelDiagnostics(m, g.model, g.seconds, at, value, baseline);
-        Object.assign(row, {book, valuation: value, baseline, diagnostics, decision: C.decision(m, book, value, g.model, at, cfg), sampledAt: first.receivedAt});
+        Object.assign(row, {book, valuation: value, baseline, diagnostics, decision: MainControls.decision(mainSettings, m, book, value, g.model, at, cfg), sampledAt: first.receivedAt});
         saved.lastObservedAt = first.receivedAt;
         if (!saved.forecast && value && baseline && m.active && m.status === 'MARKET_STATUS_OPEN' && g.model.status === 'PROVISIONAL' &&
             at - Date.parse(value.sourceAt) <= cfg.maxSourceAgeSeconds * 1000 && m.rulesVerified) {
@@ -183,10 +185,13 @@ async function collect(root, config, options = {}) {
           const nextValue = C.valueMarket(m, g.model, g.seconds, nextAt);
           const nextBaseline = C.valueMarket(m, g.model, g.seconds, nextAt, g.model.baselineVariance);
           const nextDiagnostics = C.modelDiagnostics(m, g.model, g.seconds, nextAt, nextValue, nextBaseline);
-          const d = C.decision(m, nextBook, nextValue, g.model, nextAt, cfg);
+          const currentSettings = mainSettings && options.getMainSettings();
+          const d = MainControls.decision(currentSettings, m, nextBook, nextValue, g.model, nextAt, cfg);
+          if (mainSettings && currentSettings.revision !== mainSettings.revision) d.candidate = null;
           if (d.candidate?.side !== row.decision.candidate?.side) d.candidate = null;
-          const trade = C.openPaperTrade(state, m, d, nextAt, cfg, first.receivedAt);
+          const trade = C.openPaperTrade(state, m, d, nextAt, mainSettings ? {...cfg, minimumEdge: mainSettings.minimumEdge} : cfg, first.receivedAt);
           if (trade) {
+            if (mainSettings) trade.mainSettings = {...mainSettings};
             Fees.annotate(trade, feeTerms);
             trade.probabilityAtInitialSignal = trade.side === 'UP' ? value.pUp : value.pDown;
             trade.probabilityAtExecution = d.candidate.probabilityAtSignal;
@@ -253,7 +258,7 @@ async function collect(root, config, options = {}) {
       startedAt, collectedAt: at, lastSuccessAt: state.lastSuccessAt, health: healthy ? 'OK' : 'DEGRADED', errors,
       cadence: {scheduledMinutes: 5, mode: options.runtimeMode || 'single-snapshot', recoveryTriggers: true, guaranteed: false,
         gapSeconds, startIntervalSeconds: previous?.startedAt ? (Date.parse(startedAt) - Date.parse(previous.startedAt)) / 1000 : null, missedWindowWarning: gapSeconds > 360, ...state.collectionHealth},
-      config: cfg, assets, model: btc?.model || assets[cfg.assets[0]].model, spot: btc?.spot || null,
+      config: cfg, mainSettings, assets, model: btc?.model || assets[cfg.assets[0]].model, spot: btc?.spot || null,
       priceHistory: btc?.priceHistory || [], markets: snapshots, stats: metrics, recentTrades: state.trades.slice(-100).reverse(),
       recentWindows: Object.values(state.markets).sort((a, b) => b.endAt.localeCompare(a.endAt)).slice(0, 100),
       experiments, feeSummary: Fees.summary(state.trades),
@@ -261,7 +266,7 @@ async function collect(root, config, options = {}) {
         note: 'Code foundation only. No order submission implementation is enabled; a durable private host and account reconciliation are required.'},
       sources: {marketData: BASE, rules: 'https://docs.polymarket.us/trader-guide/crypto-schema'}
     };
-    appendGzip(path.join(out, 'history', at.slice(0, 10) + '.jsonl.gz'), {startedAt, collectedAt: at, version: C.VERSION, config: cfg,
+    appendGzip(path.join(out, 'history', at.slice(0, 10) + '.jsonl.gz'), {startedAt, collectedAt: at, version: C.VERSION, config: cfg, mainSettings,
       gapSeconds, errors, models: Object.fromEntries(cfg.assets.map(a => [a, groups[a].model])), markets: snapshots.map(({description, ...m}) => m), events});
     state.version = C.VERSION; state.lastCollectedAt = at;
     atomic(path.join(out, 'state.json'), state);

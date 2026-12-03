@@ -16,7 +16,7 @@ function cachedReader(read, clock = Date.now) {
     const response = await read(route, query); cache.set(key, {at: clock(), minute, response}); return response;
   };
 }
-async function run({root, durationSeconds = Infinity, intervalSeconds = 20, signal, desktopSessionId, clock = Date.now,
+async function run({root, durationSeconds = Infinity, intervalSeconds = 20, signal, desktopSessionId, getMainSettings, clock = Date.now,
   sleep = pause, collectOnce = collect, read, onSnapshot = () => {}, onError = () => {}}) {
   if (!(durationSeconds > 0) || !(intervalSeconds >= 10 && intervalSeconds <= 300)) throw new Error('Invalid runner timing');
   const started = clock(); let failures = 0, samples = 0;
@@ -24,7 +24,7 @@ async function run({root, durationSeconds = Infinity, intervalSeconds = 20, sign
   while (!signal?.aborted && clock() - started < durationSeconds * 1000) {
     const cycle = clock();
     try {
-      const snapshot = await collectOnce(root, cfg, {read: reader, clock, desktopSessionId, runtimeMode: Number.isFinite(durationSeconds) ? 'github-burst' : 'continuous'});
+      const snapshot = await collectOnce(root, cfg, {read: reader, clock, desktopSessionId, getMainSettings, runtimeMode: Number.isFinite(durationSeconds) ? 'github-burst' : 'continuous'});
       failures = 0; samples++; await onSnapshot(snapshot);
     } catch (e) {failures++; await onError(e);}
     const remaining = durationSeconds * 1000 - (clock() - started);

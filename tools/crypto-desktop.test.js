@@ -85,3 +85,24 @@ test('Windows launchers handle extracted folder names containing spaces', {skip:
     assert.match(output, new RegExp('desktop-action=' + action));
   }
 });
+
+test('main account settings require local authorization and persist independently of the collector', async t => {
+  const fixture = setup(t), instance = await app(t, fixture), base = new URL(instance.url).origin;
+  const token = readSession(fixture.dataRoot).token;
+  const headers = {Authorization: 'Bearer ' + token, 'Content-Type': 'application/json'};
+  const url = base + '/desktop/settings';
+  assert.equal((await fetch(url)).status, 403);
+  const initial = await (await fetch(url, {headers})).json();
+  const changed = {...initial, enabled: false, strategy: 'eight-minute', minimumEdge: .08};
+  assert.equal((await fetch(url, {method: 'POST', headers, body: JSON.stringify(changed)})).status, 200);
+  assert.equal((await (await fetch(url, {headers})).json()).enabled, false);
+  assert.equal((await fetch(url, {method: 'POST', headers, body: JSON.stringify({...changed, minimumEdge: -1})})).status, 400);
+  const record = JSON.parse(fs.readFileSync(path.join(fixture.dataRoot, 'main-paper-settings.json')));
+  assert.equal(record.history.length, 1);
+  assert.equal(record.current.minimumEdge, .08);
+  await control('stop', fixture.dataRoot);
+  await instance.completion;
+  const restarted = await app(t, fixture);
+  const saved = readSession(fixture.dataRoot);
+  assert.equal((await (await fetch(new URL(restarted.url).origin + '/desktop/settings', {headers:{Authorization:'Bearer ' + saved.token}})).json()).enabled, false);
+});
