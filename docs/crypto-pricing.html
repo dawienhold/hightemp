@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pricing experiments · Crypto Lab</title><link rel="stylesheet" href="crypto.css"></head>
+<body><main class="wrap"><p><a href="crypto.html">← Crypto Lab</a></p><h1>Pricing experiments</h1><p id="status" role="status">Waiting for the first hosted collection.</p>
+<section class="card"><h2>Staggered pairs</h2><p>One share per market after two qualifying quotes. Buy the opposite side when total modeled cost is 98¢ or less. Both portfolios include every settled first leg.</p><p id="pairs"></p></section>
+<section class="card"><h2>5-minute and 15-minute interval</h2><p>Buy Up at the lower threshold and Down at the higher one. Score the first eligible paired quote per window. Quotes may arrive up to two seconds apart.</p><p id="interval"></p></section>
+<section class="card"><h2>Closing-average probability</h2><p>Replay complete recent index paths against the required remaining average. Brier scores use the same settled forecasts for all three models. Lower is better.</p><p id="close"></p></section>
+<section class="card"><h2>Next executable quote</h2><p>Simulated one-share round trips across consecutive fresh observations up to 45 seconds apart. Signals use top-level depth imbalance of at least 50% or a reference-index move of at least one basis point since the previous sample. Overlapping signals are research observations.</p><p id="quote"></p></section>
+<section class="card"><h2>Download observations</h2><p>UTC market end dates. Each file includes timestamped quotes, model inputs, simulated attempts and available outcomes.</p><div id="downloads"></div></section></main>
+<script>
+const show=(id,value)=>document.getElementById(id).textContent=value;
+const money=v=>v.toLocaleString('en-US',{style:'currency',currency:'USD'});
+async function refresh(){
+try{
+ const response=await fetch('data/crypto/pricing-lab/index.json',{cache:'no-store'});
+ if(!response.ok)throw Error();
+ const data=await response.json(), totals={};
+ for(const day of Object.values(data.days))for(const [k,v] of Object.entries(day))totals[k]=(totals[k]||0)+v;
+ const t=totals, score=k=>t.forecasts?(t[k]/t.forecasts).toFixed(4):'—';
+ show('status','Paper research · Last collection '+new Date(data.updated).toLocaleString());
+ show('pairs',t.attempts+' attempts · '+t.completed+' paired · '+t.settledAttempts+' settled · Pair strategy '+money(t.pairPnl)+' · Hold first leg '+money(t.holdPnl));
+ show('interval',t.intervals+' windows · '+t.belowDollar+' first quotes below $1 · '+t.intervalGraded+' graded · Net '+money(t.intervalPnl));
+ show('close',t.forecasts+' graded · Empirical '+score('brier')+' · HAR '+score('har')+' · Market midpoint '+score('mid'));
+ show('quote',t.quoteLabels+' labeled quotes · Imbalance '+t.imbalanceSignals+' signals, '+money(t.imbalancePnl)+' · Index move '+t.lagSignals+' signals, '+money(t.lagPnl));
+ const links=document.getElementById('downloads');links.replaceChildren();
+ for(const day of Object.keys(data.days).sort().reverse()){const a=document.createElement('a');a.href='data/crypto/pricing-lab/'+day+'.json';a.textContent=day;links.append(a,document.createTextNode(' '));}
+}catch{show('status','Hosted data unavailable. This page retries every minute.');}}
+refresh();setInterval(refresh,60000);
+</script></body></html>

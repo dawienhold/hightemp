@@ -60,7 +60,7 @@ jobs:
         if: steps.freshness.outputs.needed == 'true'
         # Sample every 20s for three minutes once a runner actually starts.
         # This improves within-run coverage; delayed GitHub starts remain visible.
-        run: node scripts/crypto/runner.js --duration-seconds 180 --interval-seconds 20
+        run: node scripts/crypto/hosted/run.js
       - name: Publish crypto research archive
         if: ${{ always() && steps.freshness.outputs.needed == 'true' }}
         run: |
