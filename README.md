@@ -319,4 +319,4 @@ logs are not deleted.
 The shared navigation list in `tools/sync-nav.js` keeps Contract Consistency and
 Shadow Trader hidden (`visible = false`), without changing their pages or jobs.
 
-
+[Hosted crypto pricing experiments](https://dawienhold.github.io/hightemp/crypto-pricing.html) — prospective pair, interval, closing-average and quote-movement results with daily observation downloads.
