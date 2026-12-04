@@ -2,12 +2,17 @@
 const fs=require('node:fs'), path=require('node:path');
 const {run}=require('../runner'), {collect,atomic,readJSON}=require('../collector');
 const {observe}=require('./models');
+const {openings,classify,recordTrades}=require('./trend');
 const root=path.resolve(__dirname,'../../..'), out=path.join(root,'docs/data/crypto');
 function publish(snap) {
   const dir=path.join(out,'pricing-lab'), day=snap.collectedAt.slice(0,10);
   fs.mkdirSync(dir,{recursive:true});
   const index=readJSON(path.join(dir,'index.json'),{days:{}});
-  const settled=readJSON(path.join(out,'state.json'),null).markets;
+  const state=readJSON(path.join(out,'state.json'),null), settled=state.markets;
+  const trendFile=path.join(dir,'trend.json');
+  const trend=readJSON(trendFile,{since:snap.startedAt,trades:{},pairs:{}});
+  const prices=openings(settled);
+  recordTrades(trend,state,prices,trend.since);
   for(const key of new Set([day,...snap.markets.map(m=>m.endAt.slice(0,10)),...Object.keys(index.days).filter(k=>index.days[k].pending)])) {
     const file=path.join(dir,key+'.json'), records=readJSON(file,{});
     observe(records,{...snap,markets:snap.markets.filter(m=>m.endAt.slice(0,10)===key)});
@@ -21,6 +26,14 @@ function publish(snap) {
       if(r.pair) {
         const p=r.pair; summary.attempts++;
         if(p.hedge!==undefined) summary.completed++;
+        if(p.at>=Date.parse(trend.since)){
+          const entry=trend.pairs[slug] ||= {at:p.at,asset:r.asset,side:p.side,...classify(prices,r.asset,p.side,p.at)};
+          entry.hedged=p.hedge!==undefined;
+          if(r.result!==undefined){
+            entry.hold=(p.side==='UP'?r.result:1-r.result)-p.paid;
+            entry.pnl=entry.hedged?1-p.paid-p.hedge:entry.hold;
+          }
+        }
         if(r.result!==undefined) {
           const hold=(p.side==='UP'?r.result:1-r.result)-p.paid;
           summary.settledAttempts++; summary.holdPnl+=hold;
@@ -47,6 +60,7 @@ function publish(snap) {
     }
     atomic(file,records); index.days[key]=summary;
   }
+  trend.updated=snap.collectedAt;atomic(trendFile,trend);
   index.updated=snap.collectedAt;atomic(path.join(dir,'index.json'),index);
 }
 if(require.main===module) run({root,durationSeconds:180,intervalSeconds:20,collectOnce:collect,onSnapshot:publish,onError:e=>console.error(e)}).then(r=>{if(!r.samples || r.consecutiveFailures)process.exitCode=1;});

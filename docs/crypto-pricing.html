@@ -4,6 +4,12 @@
 <section class="card"><h2>5-minute and 15-minute interval</h2><p>Buy Up at the lower threshold and Down at the higher one. Score the first eligible paired quote per window. Quotes may arrive up to two seconds apart.</p><p id="interval"></p></section>
 <section class="card"><h2>Closing-average probability</h2><p>Replay complete recent index paths against the required remaining average. Brier scores use the same settled forecasts for all three models. Lower is better.</p><p id="close"></p></section>
 <section class="card"><h2>Next executable quote</h2><p>Simulated one-share round trips across consecutive fresh observations up to 45 seconds apart. Signals use top-level depth imbalance of at least 50% or a reference-index move of at least one basis point since the previous sample. Overlapping signals are research observations.</p><p id="quote"></p></section>
+<section class="card"><h2>Preceding-hour trend</h2><p id="trend-time">Waiting for the first forward sample.</p>
+<label>Entry hours <select id="session"><option>All</option><option>Day</option><option>Night</option></select></label>
+<label>Signal vs. trend <select id="agreement"><option>All</option><option>Agrees</option><option>Opposes</option><option>Missing</option><option>Flat</option></select></label>
+<label>Side <select id="side"><option>All</option><option>UP</option><option>DOWN</option></select></label>
+<div class="tablewrap"><table><thead><tr><th>BTC 15m rule</th><th>Entries</th><th>Settled</th><th>Paper P/L</th><th>One-share P/L</th><th>One share + 2¢ extra cost</th></tr></thead><tbody id="trend-rows"></tbody></table></div>
+<p id="pair-trend"></p><a href="data/crypto/pricing-lab/trend.json">Download forward-test ledger</a></section>
 <section class="card"><h2>Download observations</h2><p>UTC market end dates. Each file includes timestamped quotes, model inputs, simulated attempts and available outcomes.</p><div id="downloads"></div></section></main>
 <script>
 const show=(id,value)=>document.getElementById(id).textContent=value;
@@ -23,5 +29,24 @@ try{
  const links=document.getElementById('downloads');links.replaceChildren();
  for(const day of Object.keys(data.days).sort().reverse()){const a=document.createElement('a');a.href='data/crypto/pricing-lab/'+day+'.json';a.textContent=day;links.append(a,document.createTextNode(' '));}
 }catch{show('status','Hosted data unavailable. This page retries every minute.');}}
+let forward;
+function renderTrend(){
+ if(!forward)return;
+ const match=r=>['session','agreement','side'].every(k=>document.getElementById(k).value==='All'||document.getElementById(k).value===r[k]);
+ const list=Object.values(forward.trades).filter(match), body=document.getElementById('trend-rows');
+ const sum=(rows,key)=>rows.reduce((n,r)=>n+r[key],0);
+ body.replaceChildren();
+ for(const rule of ['1 min · 5¢','No delay · 5¢','No delay · 8¢','8 min · 5¢']){
+   const entries=list.filter(r=>r.rule===rule), done=entries.filter(r=>Number.isFinite(r.pnl)), one=done.filter(r=>Number.isFinite(r.onePnl));
+   const row=body.insertRow();
+   for(const cell of [rule,entries.length,done.length,money(sum(done,'pnl')),money(sum(one,'onePnl')),money(sum(one,'onePnl')-.02*one.length)])row.insertCell().textContent=cell;
+ }
+ const pairs=Object.values(forward.pairs).filter(match), settled=pairs.filter(r=>Number.isFinite(r.pnl));
+ show('pair-trend',pairs.length+' pair attempts · '+pairs.filter(r=>r.hedged).length+' hedged · '+settled.length+' settled · Pair '+money(sum(settled,'pnl'))+' · Hold '+money(sum(settled,'hold')));
+ show('trend-time','Forward samples since '+new Date(forward.since).toLocaleString()+'. Night is 11 p.m.–5 a.m. Eastern. Missing means an opening reference was unavailable.');
+}
+async function refreshTrend(){try{const r=await fetch('data/crypto/pricing-lab/trend.json',{cache:'no-store'});if(r.ok){forward=await r.json();renderTrend();}}catch{}}
+for(const k of ['session','agreement','side'])document.getElementById(k).onchange=renderTrend;
+refreshTrend();setInterval(refreshTrend,60000);
 refresh();setInterval(refresh,60000);
 </script></body></html>
