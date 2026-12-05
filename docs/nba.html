@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NBA Pregame · High-Temp Desk</title>
+<link rel="stylesheet" href="nav.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101923;color:#f2f5f8;font:16px/1.45 system-ui,sans-serif}main{max-width:980px;margin:2rem auto;padding:0 1rem}h1{font-size:2rem;margin:0}h2{margin:.12rem 0;font-size:1.15rem}.muted,small{color:#b5c3d1}#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,315px),1fr));gap:.8rem;align-items:start;margin:1rem 0}article{background:#1b2938;border:1px solid #405267;border-radius:10px;padding:1rem}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin:.7rem 0}th,td{text-align:right;padding:.2rem 0}th:first-child,td:first-child{text-align:left}th{font-size:.8rem;color:#bfd0de}td{border-top:1px solid #354353}.value{color:#7de1bf;font-weight:700}summary,a{color:#9ccfff}summary{cursor:pointer}details p{font-size:.88rem}#method{max-width:720px}
+</style></head><body><nav class="site-nav" aria-label="Pages">
+  <a href="./">High-Temp Desk</a>
+  <a href="bands.html">2°F Bands</a>
+  <a href="lows.html">Low-Temp Desk</a>
+  <a href="observations.html">Data inputs</a>
+  <a href="edge.html">10 AM Market Edge</a>
+  <a href="openings.html">Market Openings</a>
+  <a href="crypto.html">Crypto Lab</a>
+  <a href="nfl.html">NFL Rain Watch</a>
+  <a href="mlb.html">MLB</a>
+  <a href="nba.html" aria-current="page">NBA Pregame</a>
+</nav><main><h1>NBA pregame</h1><p id="stamp" class="muted" role="status">Loading today’s games…</p><section id="cards" aria-label="Games by highest projected edge"></section>
+<details id="method"><summary>How the ranking works</summary><p>Each game is ranked by its better side. Edge is estimated win probability minus the Polymarket US buy price at the snapshot, before fees. A five-point edge equals five cents of estimated gross value per $1 payout. Prices and availability can change before tipoff.</p><p>The season model shrinks scoring margin toward league average with ten games of prior weight, adds two points at home, and uses a 12-point margin standard deviation. Listed absences and explicit minutes caps reduce estimated player contributions using scoring, season minutes and games played. When available, ESPN’s matchup projection receives half the forecast weight. These weights are provisional. The first snapshot of each day is saved for evaluation.</p><p><a href="https://www.espn.com/nba/injuries">ESPN injury updates</a> · <a href="https://www.espn.com/nba/standings">Season standings</a> · <a href="https://polymarket.us/">Polymarket US</a></p></details></main>
+<script>
+const $=id=>document.getElementById(id);
+function add(parent,tag,text,cls){const el=document.createElement(tag);el.textContent=text??'';if(cls)el.className=cls;parent.append(el);return el}
+const eastern={timeZone:'America/New_York'};
+const clock=s=>new Date(s).toLocaleTimeString('en-US',{...eastern,hour:'numeric',minute:'2-digit'});
+const day=s=>new Date(s).toLocaleDateString('en-CA',eastern);
+function draw(d){
+ const now=new Date(),fresh=d.day===day(now),cards=$('cards');cards.replaceChildren();
+ $('stamp').textContent=(fresh?'Snapshot':'Latest available snapshot')+' · '+d.day+' · '+clock(d.asOf)+' ET · Ranked by edge before fees';
+ const upcoming=fresh?d.games.filter(g=>new Date(g.start)>now):[];
+ if(!upcoming.length)add(cards,'p',fresh?'No upcoming games remain in this snapshot.':'Today’s snapshot is pending.');
+ for(const g of upcoming){
+  const card=add(cards,'article');add(card,'small',clock(g.start)+' ET');add(card,'h2',g.teams.map(t=>t.name).join(' at '));
+  const table=add(card,'table'),head=add(table,'tr');for(const col of ['Team','Win','Buy','Edge'])add(head,'th',col);
+  for(const t of g.teams){const row=add(table,'tr');add(row,'td',t.code);add(row,'td',t.p==null?'—':(100*t.p).toFixed(1)+'%');add(row,'td',t.ask==null?'—':+(100*t.ask).toFixed(2)+'¢');add(row,'td',t.edge==null?'—':(t.edge>0?'+':'')+(100*t.edge).toFixed(1)+' pp',t.edge>0?'value':'')}
+  const info=add(card,'details');const count=g.teams.reduce((n,t)=>n+t.injuries.length,0);add(info,'summary',d.injuryFeed?'Player reports ('+count+')':'Player feed unavailable');
+  for(const t of g.teams){add(info,'p',t.code+' · '+t.games+' season games · modeled injury adjustment '+t.shift+' pts');for(const r of t.injuries){add(info,'p',r.name+' · '+r.status+(r.cap?' · reported cap '+r.cap+' min':'')+(r.date?' · '+day(r.date):'')+(r.note?' — '+r.note:''))}}
+  add(info,'small',g.blended?'Includes ESPN matchup projection.':'Season model only.');const a=add(info,'p');const link=add(a,'a','Game and latest team news');link.href='https://www.espn.com/nba/game/_/gameId/'+encodeURIComponent(g.id)
+ }
+}
+(async()=>{for(const url of ['https://raw.githubusercontent.com/dawienhold/hightemp/main/docs/data/nba/latest.json','data/nba/latest.json']){try{const r=await fetch(url,{cache:'no-store'});if(!r.ok)continue;const d=await r.json();draw(d);setInterval(()=>draw(d),60000);return}catch{}}$('stamp').textContent='The snapshot is unavailable.'})()
+</script></body></html>

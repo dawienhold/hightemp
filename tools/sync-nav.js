@@ -16,6 +16,7 @@ const pages = [
   ['shadow.html', 'Shadow Trader', null, false],
   ['nfl.html', 'NFL Rain Watch'],
   ['mlb.html', 'MLB'],
+  ['nba.html', 'NBA Pregame'],
 ];
 const check = process.argv.includes('--check');
 const pageFiles = fs.readdirSync(docs).filter(p => p.endsWith('.html'));

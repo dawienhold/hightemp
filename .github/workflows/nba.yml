@@ -1,0 +1,39 @@
+name: NBA morning snapshot
+on:
+  schedule:
+    - cron: '5 10 * * *'
+    - cron: '5 11 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: nba-pregame
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Select 6:05 Eastern schedule
+        id: clock
+        env:
+          SLOT: ${{ github.event.schedule }}
+        run: |
+          offset=$(TZ=America/New_York date +%z)
+          if [[ -z "$SLOT" || "$SLOT/$offset" == '5 10 * * */-0400' || "$SLOT/$offset" == '5 11 * * */-0500' ]]; then
+            echo "active=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.clock.outputs.active == 'true'
+      - name: Collect and save snapshot
+        if: steps.clock.outputs.active == 'true'
+        run: |
+          python3 scripts/nba_pregame.py
+          git add docs/data/nba/
+          git diff --cached --quiet && exit 0
+          git -c user.name=hightemp-bot -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "NBA morning snapshot"
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase origin "$GITHUB_REF_NAME" && git push && exit 0
+            sleep 4
+          done
+          exit 1
