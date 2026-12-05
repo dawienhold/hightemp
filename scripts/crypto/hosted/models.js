@@ -1,6 +1,7 @@
 'use strict';
 const {roundedFee} = require('../fees');
 const ms = Date.parse;
+const {observeInventory} = require('./early-inventory');
 function quote(m, cfg) {
   const book = m.book, at = ms(m.sampledAt), source = ms(book?.sourceAt);
   if (!m.rulesVerified || !m.active || m.status !== 'MARKET_STATUS_OPEN' || !book?.usable ||
@@ -65,6 +66,7 @@ function observe(records, snap) {
       prev.nextUp=q.sellUp-prev.up; prev.nextDown=q.sellDown-prev.down;
       prev.nextAt=q.at;
     }
+    observeInventory(r,m,q);
     r.samples.push(q);
     const f=closing(m,q,history);
     if(f && !r.forecasts.some(x=>Math.floor(x.remaining/10)===Math.floor(f.remaining/10))) r.forecasts.push(f);

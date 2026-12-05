@@ -2,6 +2,7 @@
 const fs=require('node:fs'), path=require('node:path');
 const {run}=require('../runner'), {collect,atomic,readJSON}=require('../collector');
 const {observe}=require('./models');
+const {inventoryTotals}=require('./early-inventory');
 const {openings,classify,recordTrades}=require('./trend');
 const root=path.resolve(__dirname,'../../..'), out=path.join(root,'docs/data/crypto');
 function publish(snap) {
@@ -16,13 +17,24 @@ function publish(snap) {
   for(const key of new Set([day,...snap.markets.map(m=>m.endAt.slice(0,10)),...Object.keys(index.days).filter(k=>index.days[k].pending)])) {
     const file=path.join(dir,key+'.json'), records=readJSON(file,{});
     observe(records,{...snap,markets:snap.markets.filter(m=>m.endAt.slice(0,10)===key)});
-    const summary={windows:0,pending:0,attempts:0,completed:0,settledAttempts:0,pairPnl:0,holdPnl:0,
+    const summary={earlySeen:0,earlyAttempts:0,earlySettled:0,earlyMatched:0,earlyPairsPnl:0,earlyResidualPnl:0,earlyNet:0,windows:0,pending:0,attempts:0,completed:0,settledAttempts:0,pairPnl:0,holdPnl:0,
       intervals:0,belowDollar:0,intervalGraded:0,intervalPnl:0,forecasts:0,brier:0,har:0,mid:0,quoteLabels:0,imbalanceSignals:0,imbalancePnl:0,lagSignals:0,lagPnl:0};
     for(const [slug,r] of Object.entries(records)) {
       const result=settled[slug]?.result;
       summary.windows++;
       if(result===0 || result===1) r.result=result;
       else summary.pending++;
+      if(r.earlyInventory){
+        summary.earlySeen++;
+        if(r.earlyInventory.fills.length){
+          summary.earlyAttempts++;
+          if(r.result!==undefined){
+            const v=inventoryTotals(r.earlyInventory,r.result);
+            summary.earlySettled++; summary.earlyMatched+=v.matched;
+            summary.earlyPairsPnl+=v.pairedPnl; summary.earlyResidualPnl+=v.residual; summary.earlyNet+=v.total;
+          }
+        }
+      }
       if(r.pair) {
         const p=r.pair; summary.attempts++;
         if(p.hedge!==undefined) summary.completed++;

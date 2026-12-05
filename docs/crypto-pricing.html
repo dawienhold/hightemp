@@ -1,5 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pricing experiments · Crypto Lab</title><link rel="stylesheet" href="crypto.css"></head>
 <body><main class="wrap"><p><a href="crypto.html">← Crypto Lab</a></p><h1>Pricing experiments</h1><p id="status" role="status">Waiting for the first hosted collection.</p>
+<section class="card"><h2>Early BTC 5-minute inventory</h2><p>First minute: buy the cheaper side at up to 60¢ all-in. Add one share per fresh quote. Hedge at a combined cost of 98¢ or less, or add to the larger side after a 2¢ improvement. Maximum ten fills and three unmatched shares per window.</p><p id="early"></p></section>
 <section class="card"><h2>Staggered pairs</h2><p>One share per market after two qualifying quotes. Buy the opposite side when total modeled cost is 98¢ or less. Both portfolios include every settled first leg.</p><p id="pairs"></p></section>
 <section class="card"><h2>5-minute and 15-minute interval</h2><p>Buy Up at the lower threshold and Down at the higher one. Score the first eligible paired quote per window. Quotes may arrive up to two seconds apart.</p><p id="interval"></p></section>
 <section class="card"><h2>Closing-average probability</h2><p>Replay complete recent index paths against the required remaining average. Brier scores use the same settled forecasts for all three models. Lower is better.</p><p id="close"></p></section>
@@ -22,6 +23,7 @@ try{
  for(const day of Object.values(data.days))for(const [k,v] of Object.entries(day))totals[k]=(totals[k]||0)+v;
  const t=totals, score=k=>t.forecasts?(t[k]/t.forecasts).toFixed(4):'—';
  show('status','Paper research · Last collection '+new Date(data.updated).toLocaleString());
+ show('early',(t.earlySeen||0)+' windows observed · '+(t.earlyAttempts||0)+' entered · '+(t.earlySettled||0)+' settled · '+(t.earlyMatched||0)+' settled share pairs · Matched '+money(t.earlyPairsPnl||0)+' · Leftovers '+money(t.earlyResidualPnl||0)+' · Total '+money(t.earlyNet||0));
  show('pairs',t.attempts+' attempts · '+t.completed+' paired · '+t.settledAttempts+' settled · Pair strategy '+money(t.pairPnl)+' · Hold first leg '+money(t.holdPnl));
  show('interval',t.intervals+' windows · '+t.belowDollar+' first quotes below $1 · '+t.intervalGraded+' graded · Net '+money(t.intervalPnl));
  show('close',t.forecasts+' graded · Empirical '+score('brier')+' · HAR '+score('har')+' · Market midpoint '+score('mid'));
