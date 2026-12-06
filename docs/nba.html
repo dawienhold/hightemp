@@ -36,5 +36,26 @@ function draw(d){
   add(info,'small',g.blended?'Includes ESPN matchup projection.':'Season model only.');const a=add(info,'p');const link=add(a,'a','Game and latest team news');link.href='https://www.espn.com/nba/game/_/gameId/'+encodeURIComponent(g.id)
  }
 }
-(async()=>{for(const url of ['https://raw.githubusercontent.com/dawienhold/hightemp/main/docs/data/nba/latest.json','data/nba/latest.json']){try{const r=await fetch(url,{cache:'no-store'});if(!r.ok)continue;const d=await r.json();draw(d);setInterval(()=>draw(d),60000);return}catch{}}$('stamp').textContent='The snapshot is unavailable.'})()
+let snapshot;
+let loading=false;
+async function refresh(){
+ if(loading)return;
+ loading=true;
+ try{
+  for(const url of ['https://raw.githubusercontent.com/dawienhold/hightemp/main/docs/data/nba/latest.json','data/nba/latest.json']){
+   try{
+    const r=await fetch(url,{cache:'no-store'});
+    if(!r.ok)continue;
+    const d=await r.json();
+    if(!Array.isArray(d.games)||!Number.isFinite(Date.parse(d.asOf)))continue;
+    if(!snapshot||Date.parse(d.asOf)>Date.parse(snapshot.asOf))snapshot=d;
+    if(d.day===day(new Date()))break;
+   }catch{}
+  }
+  if(snapshot)draw(snapshot);
+  else $('stamp').textContent='The snapshot is unavailable.';
+ }finally{loading=false}
+}
+refresh();
+setInterval(refresh,60000);
 </script></body></html>
