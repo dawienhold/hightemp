@@ -1,8 +1,13 @@
 name: NBA morning snapshot
 on:
   schedule:
-    - cron: '5 10 * * *'
-    - cron: '5 11 * * *'
+    - cron: '5 10,11 * * *'
+    - cron: '35 11,13,16 * * *'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/nba.yml'
+      - 'scripts/nba_pregame.py'
   workflow_dispatch:
 permissions:
   contents: write
@@ -14,20 +19,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - name: Select 6:05 Eastern schedule
-        id: clock
-        env:
-          SLOT: ${{ github.event.schedule }}
-        run: |
-          offset=$(TZ=America/New_York date +%z)
-          if [[ -z "$SLOT" || "$SLOT/$offset" == '5 10 * * */-0400' || "$SLOT/$offset" == '5 11 * * */-0500' ]]; then
-            echo "active=true" >> "$GITHUB_OUTPUT"
-          fi
       - uses: actions/checkout@v4
-        if: steps.clock.outputs.active == 'true'
       - name: Collect and save snapshot
-        if: steps.clock.outputs.active == 'true'
+        env:
+          TRIGGER: ${{ github.event_name }}
         run: |
+          if [[ "$TRIGGER" == schedule ]]; then
+            hour=$(TZ=America/New_York date +%H)
+            day=$(TZ=America/New_York date +%F)
+            if (( 10#$hour < 6 )) || [[ -f "docs/data/nba/$day.json" ]]; then
+              exit 0
+            fi
+          fi
           python3 scripts/nba_pregame.py
           git add docs/data/nba/
           git diff --cached --quiet && exit 0
