@@ -34,7 +34,9 @@ jobs:
           python3 scripts/nba_pregame.py
           git add docs/data/nba/
           git diff --cached --quiet && exit 0
-          git -c user.name=hightemp-bot -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "NBA morning snapshot"
+          git config user.name hightemp-bot
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "NBA morning snapshot"
           for attempt in 1 2 3 4 5; do
             git pull --rebase origin "$GITHUB_REF_NAME" && git push && exit 0
             sleep 4
