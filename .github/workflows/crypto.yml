@@ -1,23 +1,7 @@
 name: crypto-research
 
 on:
-  schedule:
-    # Observe about a minute into five-minute windows. Actual gaps are archived.
-    - cron: '1-59/5 * * * *'
   workflow_dispatch:
-  workflow_run:
-    workflows: [forecast-pass, market-openings, shadow-observer, contract-consistency]
-    types: [completed]
-    branches: [main]
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/crypto.yml'
-      - 'scripts/crypto.js'
-      - 'scripts/crypto-freshness.js'
-      - 'scripts/crypto/**'
-      - 'scripts/crypto-live/**'
-      - 'tools/crypto*.test.js'
 
 permissions:
   contents: write

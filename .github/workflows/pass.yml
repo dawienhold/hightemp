@@ -1,26 +1,6 @@
 name: forecast-pass
 
 on:
-  schedule:
-    # Every 20 minutes, offset from the top of the hour when GitHub's scheduler
-    # is busiest. Each run is safe to repeat, so a late or doubled run is harmless.
-    - cron: "4,24,44 * * * *"
-  # Recover when another collector runs but the forecast schedule was delayed.
-  workflow_run:
-    workflows: [market-openings, shadow-observer, nfl-rain, mlb-weather, contract-consistency]
-    types: [completed]
-    branches: [main]
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/pass.yml'
-      - 'scripts/run.js'
-      - 'scripts/low-history.js'
-      - 'scripts/performance.js'
-      - 'scripts/forecast-freshness.js'
-      - 'scripts/publish-forecast.js'
-      - 'tools/forecast-recovery.test.js'
-      - 'engine/**'
   workflow_dispatch:
     inputs:
       morning:
